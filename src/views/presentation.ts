@@ -7,6 +7,7 @@ import { carryPageFiles, holdPageFiles, syncPresentationProject, type HeldFile }
 import {
   bindStudio,
   conferenceStudioConfig,
+  dropStudioHistory,
   notePageClip,
   pageClipIsCurrent,
   renderStudio,
@@ -54,6 +55,8 @@ export type DeckProject = {
   typePages: ProjectTypePages;
   /** Sets the page for 유형 `type`, or clears it (null) so the shared template is used. */
   onTypePage: (type: PresentationType, pageId: string | null) => void;
+  /** A fresh copy of the page as the project's defaults (deck.json) hold it. Null when they lack it. */
+  defaultPage: (pageId: string) => PresentationPage | null;
 };
 
 const TYPE_LABEL: Record<PresentationType, string> = { 1: "유형 1", 2: "유형 2", 3: "유형 3" };
@@ -252,6 +255,17 @@ function restoreDeck(deck: PresentationDeck, snap: DeckSnap): void {
     page.name = snap.names[at] ?? "";
   });
   deck.selected = Math.min(Math.max(0, snap.selected), deck.pages.length - 1);
+}
+
+/** 기본값 불러오기: one deck undo step. The page's slide history goes, as it belongs to the replaced version. */
+function loadPageDefault(deck: PresentationDeck, saved: PresentationPage, key: string, remember: () => void, onChange: () => void): void {
+  const at = deck.pages.findIndex((page) => page.id === saved.id);
+  if (at < 0) return;
+  remember();
+  markDeck(snapDeck(deck));
+  deck.pages[at] = saved;
+  dropStudioHistory(key);
+  onChange();
 }
 
 function readRailWidth(): number {
@@ -853,7 +867,11 @@ export function bindPresentation(
   }
   bindSampleHeight(root);
 
-  bindStudio(root, page.state, config, actions);
+  const saved = project.defaultPage(page.id);
+  bindStudio(root, page.state, config, {
+    ...actions,
+    ...(saved ? { onLoadPageDefault: () => loadPageDefault(deck, saved, historyKey(project, page.id), remember, onChange) } : {}),
+  });
   root.querySelector<HTMLButtonElement>("#studio-add-page")?.addEventListener("click", () => {
     remember();
     markDeck(snapDeck(deck));

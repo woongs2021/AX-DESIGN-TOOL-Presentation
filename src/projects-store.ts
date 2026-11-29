@@ -13,6 +13,7 @@ import {
   migrateLegacyDeck,
   savePresentationDeck,
   storedDeck,
+  workingDeckStamp,
   type DeckDefaults,
   type PresentationDeck,
   type PresentationPage,
@@ -396,9 +397,31 @@ export async function writeProjectDefaults(project: Project, pages: Presentation
   const deck = storedDeck(pages);
   const item = await post({ action: "deck", id: project.meta.id, deck });
   if (item === undefined) return false;
-  project.defaults = deckDefaults(JSON.parse(JSON.stringify(deck.pages)) as unknown[]);
+  // The deck as the dev server wrote it, so a reload counts this browser's deck as made against it.
+  project.defaults = defaultsOf(item?.deck) ?? deckDefaults(JSON.parse(JSON.stringify(deck.pages)) as unknown[]);
   applyListed(project, item);
   return true;
+}
+
+/**
+ * Localhost: deck.json changed after this browser's working deck was saved against it, so it was written outside this
+ * browser (an edit on disk, a pull). The editor still opens the working deck until the user picks.
+ */
+export function defaultsChangedOnDisk(project: Project): boolean {
+  if (project.origin !== "disk" || !project.defaults) return false;
+  const stamp = workingDeckStamp(project.meta.id);
+  if (stamp == null || stamp === project.defaults.stamp) return false;
+  // The same pages under another stamp (an older save kept the browser's own form) are no change.
+  const pages = storedDeck(projectDeck(project, "dark").pages).pages;
+  return deckDefaults(JSON.parse(JSON.stringify(pages)) as unknown[]).stamp !== project.defaults.stamp;
+}
+
+/** Drops this browser's working deck, so the project opens deck.json. */
+export function adoptProjectDefaults(project: Project): void {
+  const id = project.meta.id;
+  clearPresentationDeck(id);
+  decks.delete(id);
+  savedPages.delete(id);
 }
 
 /** Writes thumbnail.webp (a WebP data URL). Localhost only. */
