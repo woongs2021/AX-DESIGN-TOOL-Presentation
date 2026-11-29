@@ -7,15 +7,16 @@ import type { SiteIndex } from "./shared/index-types.ts";
 import { loadUploads } from "./studio-uploads.ts";
 import { loadMotionFiles } from "./motion-assets.ts";
 import { loadMotionDefaults } from "./motion-defaults.ts";
+import { onMotionClipCopied, restoreMotionClip } from "./motion-clip.ts";
 import { findMotionPreset, motionPresetsOf } from "./motions/index.ts";
 import { readMotionsMemory } from "./motions-store.ts";
 import type { MotionKind } from "./shared/motions.ts";
-import { syncGraphicLibrary } from "./views/studio.ts";
+import { noteStoredMotionClip, syncGraphicLibrary } from "./views/studio.ts";
 import { confirmProceed, showToast } from "./feedback.ts";
 import { hrefFor, onRouteChange, parseHash, type Route } from "./router.ts";
 import { bindPresentation, releasePresentationMenu, renderPresentation, type DeckProject } from "./views/presentation.ts";
 import { bindProjects, releaseProjectsMenu, renderProjects } from "./views/projects.ts";
-import { bindMotions, releaseMotions, renderMotions } from "./views/motions.ts";
+import { bindMotions, releaseMotions, renderMotions, syncMotionClipLabel } from "./views/motions.ts";
 import { refreshDiskThumb } from "./views/project-thumbs.ts";
 import { BUILT_PROJECTS } from "./built-projects.ts";
 import {
@@ -405,7 +406,11 @@ async function readGraphicLibrary(): Promise<void> {
 async function loadData(): Promise<void> {
   loadState = { status: "loading" };
   render();
-  const extras = Promise.all([loadUploads(), readGraphicLibrary(), loadMotionFiles(), loadMotionDefaults()]);
+  // A motion copied before the reload still pastes with ⌘V.
+  const restored = restoreMotionClip().then((clip) => {
+    if (clip) noteStoredMotionClip(false);
+  });
+  const extras = Promise.all([loadUploads(), readGraphicLibrary(), loadMotionFiles(), loadMotionDefaults(), restored]);
   const listed = loadProjects(BUILT_PROJECTS);
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const conference = await readConference();
@@ -432,6 +437,12 @@ async function loadData(): Promise<void> {
 onRouteChange((route) => {
   resolveRoute(route);
   render();
+});
+
+// Another tab of this browser copied a motion: it is the newest copy, so ⌘V here pastes it too.
+onMotionClipCopied((clip) => {
+  if (clip) noteStoredMotionClip(true);
+  syncMotionClipLabel();
 });
 
 void loadData();

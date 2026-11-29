@@ -54,7 +54,7 @@ import {
   type MotionAsset,
 } from "../motion-assets.ts";
 import { findProject, lastOpened, listProjects } from "../projects-store.ts";
-import { encodeMotion, motionFontsReady, motionVideoSupported } from "./motion-render.ts";
+import { MOTION_GIF_FPS, MOTION_GIF_SIZE, encodeMotion, encodeMotionGif, motionFontsReady, motionVideoSupported } from "./motion-render.ts";
 import { noteMotionClip } from "./studio.ts";
 
 type Mode = "light" | "dark";
@@ -87,8 +87,13 @@ type Live = {
 let live: Live | null = null;
 /** The preset list's scroll, kept across the re-render a preset change makes. */
 let listScroll: { kind: MotionKind; top: number } | null = null;
-/** The video being made. It outlives the view, so leaving the tab does not stop it. */
-let job: { cancel: { on: boolean }; percent: number } | null = null;
+type CopyKind = "video" | "gif";
+/** The video or GIF being made. It outlives the view, so leaving the tab does not stop it. */
+let job: { kind: CopyKind; cancel: { on: boolean }; percent: number } | null = null;
+const COPY_NAME: Record<CopyKind, { button: string; noun: string; object: string }> = {
+  video: { button: "영상 복사", noun: "영상", object: "영상을" },
+  gif: { button: "GIF 복사", noun: "GIF", object: "GIF를" },
+};
 
 const ICON = {
   play: `<svg class="studio__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>`,
@@ -232,7 +237,8 @@ export function renderMotions(view: MotionsView): string {
             <label class="motions__output">출력 <select class="studio__control" id="motion-output">${outputs}</select></label>
           </div>
           <div class="motions__export">
-            <button type="button" class="button" id="motion-copy-video">${job ? `취소 ${Math.round(job.percent * 100)}%` : "영상 복사"}</button>
+            <button type="button" class="button" id="motion-copy-video"${job && job.kind !== "video" ? " disabled" : ""}>${copyLabel("video")}</button>
+            <button type="button" class="button button--secondary" id="motion-copy-gif" title="${MOTION_GIF_SIZE} × ${MOTION_GIF_SIZE} · ${MOTION_GIF_FPS}fps"${job && job.kind !== "gif" ? " disabled" : ""}>${copyLabel("gif")}</button>
             <button type="button" class="button button--secondary" id="motion-copy-code">코드 복사</button>
           </div>
           <p class="motions__status" id="motion-status" role="status" aria-live="polite"></p>
@@ -264,9 +270,24 @@ export function releaseMotions(): void {
   live = null;
 }
 
+function copyLabel(kind: CopyKind): string {
+  return job?.kind === kind ? `취소 ${Math.round(job.percent * 100)}%` : COPY_NAME[kind].button;
+}
+
+/** One copy at a time: the running one's button cancels it, the other waits. */
 function syncJobButton(): void {
-  const button = document.querySelector<HTMLButtonElement>("#motion-copy-video");
-  if (button) button.textContent = job ? `취소 ${Math.round(job.percent * 100)}%` : "영상 복사";
+  for (const kind of ["video", "gif"] as const) {
+    const button = document.querySelector<HTMLButtonElement>(`#motion-copy-${kind}`);
+    if (!button) continue;
+    button.textContent = copyLabel(kind);
+    button.disabled = !!job && job.kind !== kind;
+  }
+}
+
+/** Shows what the next ⌘V pastes: after a copy here, a reload, or a copy in another tab. */
+export function syncMotionClipLabel(): void {
+  const label = document.querySelector("#motion-clip");
+  if (label) label.textContent = motionClipLabel(getMotionClip());
 }
 
 export function bindMotions(root: HTMLElement, view: MotionsView, onChange: () => void): void {
@@ -632,48 +653,51 @@ export function bindMotions(root: HTMLElement, view: MotionsView, onChange: () =
     });
   });
 
-  /* ---------- 영상 복사 · 코드 복사 ---------- */
-  $("#motion-copy-video")?.addEventListener("click", () => {
+  /* ---------- 영상 복사 · GIF 복사 · 코드 복사 ---------- */
+  const copyMotion = (kind: CopyKind) => {
     if (job) {
-      job.cancel.on = true;
+      if (job.kind === kind) job.cancel.on = true;
       return;
     }
+    const name = COPY_NAME[kind];
     void (async () => {
-      const size = readMotionsMemory().output;
+      const size = kind === "gif" ? MOTION_GIF_SIZE : readMotionsMemory().output;
       const transparent = state.values.background !== "solid";
-      if (!(await motionVideoSupported(size, transparent))) {
+      if (kind === "video" && !(await motionVideoSupported(size, transparent))) {
         showToast(transparent ? "이 브라우저는 투명 영상을 만들 수 없습니다. 배경을 단색으로 바꾸거나 Chrome에서 만드세요." : "이 브라우저는 영상을 만들 수 없습니다. Chrome에서 만드세요.");
         return;
       }
       const setup = { preset: state.preset, values: { ...state.values }, text: state.text, strong: [...state.strong], images: [...state.images] };
-      const mine = { cancel: { on: false }, percent: 0 };
+      const mine = { kind, cancel: { on: false }, percent: 0 };
       job = mine;
       syncJobButton();
-      status(`영상을 만드는 중입니다 · ${size} × ${size}`);
+      status(`${name.object} 만드는 중입니다 · ${size} × ${size}${kind === "gif" ? ` · ${MOTION_GIF_FPS}fps` : ""}`);
       try {
-        const video = await encodeMotion(setup, size, (done) => {
+        const progress = (done: number) => {
           mine.percent = done;
           syncJobButton();
-        }, mine.cancel);
-        if (!video) {
-          if (live === state) status("영상 만들기를 취소했습니다.");
+        };
+        const made = kind === "gif" ? await encodeMotionGif(setup, progress, mine.cancel) : await encodeMotion(setup, size, progress, mine.cancel);
+        if (!made) {
+          if (live === state) status(`${name.noun} 만들기를 취소했습니다.`);
           return;
         }
-        setMotionClip({ ...video, presetId: setup.preset.id, name: setup.preset.name, size, loop: setup.values.loop !== false, transparent });
+        setMotionClip({ ...made, presetId: setup.preset.id, name: setup.preset.name, size, loop: setup.values.loop !== false, transparent });
         noteMotionClip();
-        const clip = document.querySelector("#motion-clip");
-        if (clip) clip.textContent = motionClipLabel(getMotionClip());
-        if (live === state) status(`${video.ext.toUpperCase()} ${video.seconds.toFixed(1)}초를 복사했습니다.`);
-        showToast("영상을 복사했습니다. Presentation 편집 화면에서 ⌘V로 붙여 넣으세요.");
+        syncMotionClipLabel();
+        if (live === state) status(`${made.ext.toUpperCase()} ${made.seconds.toFixed(1)}초를 복사했습니다 · ${(made.blob.size / 1_000_000).toFixed(1)}MB`);
+        showToast(`${name.object} 복사했습니다. Presentation 편집 화면에서 ⌘V로 붙여 넣으세요.`);
       } catch {
-        showToast("영상을 만들지 못했습니다.");
+        showToast(`${name.object} 만들지 못했습니다.`);
         if (live === state) status("");
       } finally {
         job = null;
         syncJobButton();
       }
     })();
-  });
+  };
+  $("#motion-copy-video")?.addEventListener("click", () => copyMotion("video"));
+  $("#motion-copy-gif")?.addEventListener("click", () => copyMotion("gif"));
   $("#motion-copy-code")?.addEventListener("click", () => {
     void (async () => {
       const urls =

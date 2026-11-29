@@ -70,9 +70,9 @@ export async function loadUploads(): Promise<void> {
   }
 }
 
-/** Keeps a video pasted from Motions in this browser and returns its layer source. Null when it cannot be stored. */
-export function addMotionUpload(blob: Blob, name: string, poster: Blob): Promise<string | null> {
-  return storeUpload("motion", blob, name, poster);
+/** Keeps a video or GIF pasted from Motions in this browser and returns its layer source. Null when it cannot be stored. */
+export function addMotionUpload(blob: Blob, name: string, poster: Blob | null): Promise<string | null> {
+  return storeUpload("motion", blob, name, poster ?? undefined);
 }
 
 /** Keeps a page file pasted from another project in this browser and returns its layer source. Null when it cannot be stored. */

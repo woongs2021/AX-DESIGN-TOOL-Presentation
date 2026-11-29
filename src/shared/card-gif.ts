@@ -112,20 +112,34 @@ function indexFrame(pixels: Uint8ClampedArray, width: number, height: number): {
   return { indexed, palette, transparent: transparent ? 0 : null };
 }
 
+/** An LZW frame is at most about 1.5 bytes a pixel; this adds its palette and headers. */
+function frameRoom(width: number, height: number): number {
+  return width * height * 2 + 4096;
+}
+
 /** Encodes frames one at a time. `loop: 0` repeats forever. `null` leaves the GIF as a single pass. */
 export function createGifEncoder(width: number, height: number, frameCount: number, loop: number | null = 0): {
   add(pixels: Uint8ClampedArray, delay: number): void;
-  finish(): Uint8Array;
+  finish(): Uint8Array<ArrayBuffer>;
 } {
-  const buffer = new Uint8Array(width * height * Math.max(1, frameCount) * 2 + frameCount * 1024 + 4096);
+  // Room for two frames to start, grown as frames arrive: sized for every frame up front, a long GIF claimed hundreds of MB.
+  let buffer = new Uint8Array(frameRoom(width, height) * Math.min(2, Math.max(1, frameCount)));
   const writer = new GifWriter(buffer, width, height, loop === null ? {} : { loop });
   return {
     add(pixels, delay) {
       const frame = indexFrame(pixels, width, height);
+      const used = writer.getOutputBufferPosition();
+      if (used + frameRoom(width, height) > buffer.length) {
+        const grown = new Uint8Array(Math.max(used + frameRoom(width, height), buffer.length * 2));
+        grown.set(buffer.subarray(0, used));
+        buffer = grown;
+        writer.setOutputBuffer(buffer);
+      }
       const position = writer.addFrame(0, 0, width, height, frame.indexed, {
         palette: frame.palette,
         delay,
-        disposal: 1,
+        // A frame with clear pixels clears itself away before the next one, or moving shapes leave trails there.
+        disposal: frame.transparent === null ? 1 : 2,
         ...(frame.transparent === null ? {} : { transparent: frame.transparent }),
       });
       if (position > buffer.length) throw new Error("gif");

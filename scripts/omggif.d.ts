@@ -23,5 +23,8 @@ declare module "omggif" {
       options?: { palette?: number[]; delay?: number; disposal?: number; transparent?: number },
     ): number;
     end(): number;
+    getOutputBufferPosition(): number;
+    /** Swaps in a larger buffer that starts with the bytes written so far. */
+    setOutputBuffer(buffer: Uint8Array): void;
   }
 }

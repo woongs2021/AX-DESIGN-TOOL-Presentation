@@ -325,6 +325,7 @@ assert.ok(!deckScript.includes("</script"), "and cannot close its script");
 /* ---------- pasted motion files ---------- */
 const named = motionFileName("typo-shine", new Date(2026, 10, 26, 9, 5, 7), "webm");
 assert.equal(named, "motion-typo-shine-20261126-090507.webm");
+assert.equal(motionFileName("img-carousel", new Date(2026, 10, 29, 21, 1, 44), "gif"), "motion-img-carousel-20261129-210144.gif");
 assert.equal(posterNameFor(named), "motion-typo-shine-20261126-090507.poster.png");
 assert.equal(posterNameFor("motion-a.mp4"), "motion-a.poster.png");
 assert.ok(isPosterName("motion-a.poster.png") && !isPosterName("motion-a.png"));

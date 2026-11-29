@@ -761,6 +761,32 @@ const clearGif = createGifEncoder(2, 1, 1);
 clearGif.add(clear, 5);
 const clearBytes = clearGif.finish();
 assert.ok(clearBytes.includes(0x21) && clearBytes.includes(0xf9));
+/** Each frame's disposal method, from its Graphic Control Extension (21 F9 04 <packed>). */
+function gifDisposals(bytes: Uint8Array): number[] {
+  const found: number[] = [];
+  for (let index = 0; index + 3 < bytes.length; index += 1) {
+    if (bytes[index] === 0x21 && bytes[index + 1] === 0xf9 && bytes[index + 2] === 4) found.push(((bytes[index + 3] ?? 0) >> 2) & 7);
+  }
+  return found;
+}
+// A frame with clear pixels clears itself away (2), so a moving shape on a transparent motion leaves no trail; an opaque frame stays (1).
+const mixedGif = createGifEncoder(2, 1, 2);
+mixedGif.add(clear, 5);
+mixedGif.add(solidFrame(2, 1, 0, 200, 0), 5);
+assert.deepEqual(gifDisposals(mixedGif.finish()), [2, 1]);
+// Many frames grow the buffer as they come instead of claiming room for all of them up front.
+const noise = (seed: number) => {
+  const pixels = new Uint8ClampedArray(64 * 64 * 4);
+  for (let index = 0; index < pixels.length; index += 1) pixels[index] = (index * 2654435761 + seed * 40503) >>> 24;
+  return pixels;
+};
+const longGif = createGifEncoder(64, 64, 40);
+for (let frame = 0; frame < 40; frame += 1) longGif.add(noise(frame), 4);
+const longReader = new GifReader(longGif.finish());
+assert.equal(longReader.numFrames(), 40);
+const lastFrame = new Uint8Array(64 * 64 * 4);
+longReader.decodeAndBlitFrameRGBA(39, lastFrame);
+assert.ok(lastFrame.some((value) => value > 0), "the last frame decodes");
 
 function pdfStream(pdf: Uint8Array, token: string): Uint8Array {
   const needle = new TextEncoder().encode(token);
