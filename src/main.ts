@@ -28,6 +28,7 @@ import {
   saveProjectDeck,
   setLastOpened,
   setThumbnailPage,
+  setTypePage,
   writeProjectDefaults,
   type Project,
 } from "./projects-store.ts";
@@ -187,6 +188,17 @@ function deckProject(project: Project): DeckProject {
         if (loadState.status === "ready") refreshDiskThumbnail(project, loadState.conference);
         render();
         showToast(pageId ? "프로젝트 썸네일로 지정했습니다." : "썸네일 지정을 해제했습니다. page 1이 썸네일입니다.");
+      })();
+    },
+    typePages: project.meta.typePages ?? {},
+    onTypePage: (type, pageId) => {
+      void (async () => {
+        if (!(await setTypePage(project, type, pageId))) {
+          showToast("유형 페이지를 저장하지 못했습니다.");
+          return;
+        }
+        render();
+        showToast(pageId ? `이 페이지를 이 프로젝트의 유형 ${type}${type === 3 ? "으로" : "로"} 지정했습니다.` : `유형 ${type} 지정을 해제했습니다. 공통 유형 ${type} 샘플을 씁니다.`);
       })();
     },
   };

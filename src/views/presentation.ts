@@ -23,6 +23,7 @@ import { assetUrl } from "../lib/dom.ts";
 import { scenesHtml } from "../shared/scene-html.ts";
 import { scenesPdf } from "../shared/scene-pdf.ts";
 import { slidesPptx, type SlideScene } from "../shared/slides-pptx.ts";
+import type { ProjectTypePages } from "../shared/projects.ts";
 import { showToast } from "../feedback.ts";
 import {
   createBlankPage,
@@ -49,6 +50,10 @@ export type DeckProject = {
   thumbnailPageId: string | null;
   /** Sets the card's page, or clears it (null) so page 1 shows. */
   onThumbnailPage: (pageId: string | null) => void;
+  /** This project's own 유형 1·2·3 pages. */
+  typePages: ProjectTypePages;
+  /** Sets the page for 유형 `type`, or clears it (null) so the shared template is used. */
+  onTypePage: (type: PresentationType, pageId: string | null) => void;
 };
 
 const TYPE_LABEL: Record<PresentationType, string> = { 1: "유형 1", 2: "유형 2", 3: "유형 3" };
@@ -124,8 +129,21 @@ function pageAts(deck: PresentationDeck, at: number): number[] {
   return pickedIds.size > 1 && pickedIds.has(source.id) ? pickedAts(deck) : [at];
 }
 
-function copyPageType(type: PresentationType): void {
-  pageClip = { kind: "type", type };
+/** "로" or "으로" after 유형 N. */
+function typeParticle(type: PresentationType): string {
+  return type === 3 ? "으로" : "로";
+}
+
+/** The page this project set as 유형 `type`, while it is still in the deck. */
+function ownTypePage(deck: PresentationDeck, project: DeckProject, type: PresentationType): PresentationPage | null {
+  const id = project.typePages[String(type) as "1" | "2" | "3"];
+  return (id && deck.pages.find((page) => page.id === id)) || null;
+}
+
+/** Copies a type sample: the project's own page for that type, or the shared template. */
+function copyPageType(deck: PresentationDeck, project: DeckProject, type: PresentationType): void {
+  const own = ownTypePage(deck, project, type);
+  pageClip = own ? { kind: "pages", pages: [duplicatePresentationPage(own)], media: project.media } : { kind: "type", type };
   notePageClip();
 }
 
@@ -366,8 +384,9 @@ export function renderPresentation(deck: PresentationDeck, index: ConferenceInde
   const tone = appTone();
   const types = ([1, 2, 3] as const)
     .map((type) => {
-      const sample = createTypedPage(type, index, tone);
-      const cached = typeThumbCache.get(typeThumbKey(type, tone));
+      const own = ownTypePage(deck, project, type);
+      const sample = own ?? createTypedPage(type, index, tone);
+      const cached = own ? own.thumb : typeThumbCache.get(typeThumbKey(type, tone));
       return `
         <button type="button" class="deck__type" data-deck-type="${type}" aria-pressed="${pickedType === type ? "true" : "false"}" aria-label="${TYPE_LABEL[type]}">
           <span class="deck__thumb" style="background:${escapeHtml(sample.state.color)}"><img alt=""${cached ? ` src="${cached}"` : ""}></span>
@@ -375,8 +394,9 @@ export function renderPresentation(deck: PresentationDeck, index: ConferenceInde
         </button>`;
     })
     .join("");
-  const picked = createTypedPage(pickedType, index, tone);
-  const pickedThumb = typeThumbCache.get(typeThumbKey(pickedType, tone));
+  const pickedOwn = ownTypePage(deck, project, pickedType);
+  const picked = pickedOwn ?? createTypedPage(pickedType, index, tone);
+  const pickedThumb = pickedOwn ? pickedOwn.thumb : typeThumbCache.get(typeThumbKey(pickedType, tone));
   const sample = `
         <button type="button" class="deck__sample" data-deck-sample="${pickedType}" aria-label="${TYPE_LABEL[pickedType]} 프리뷰. 복사해서 페이지 뒤에 붙여넣습니다.">
           <span class="deck__thumb" style="background:${escapeHtml(picked.state.color)}"><img alt=""${pickedThumb ? ` src="${pickedThumb}"` : ""}></span>
@@ -855,9 +875,9 @@ export function bindPresentation(
   if (presenting) showPresent(false);
   startThumbMirror();
   paintMissingThumbs(root, deck, index, project);
-  paintTypeThumbs(root, index);
+  paintTypeThumbs(root, index, deck, project);
   bindRailScroll(root);
-  bindPageClip(deckRoot, deck, index, project.media, remember, onChange);
+  bindPageClip(deckRoot, deck, index, project, remember, onChange);
   bindPageMenu(deckRoot, deck, index, project, remember, onChange);
   bindDeckKeys(deckRoot, deck, remember, onChange);
   syncPresentationProject(project.id, deck, onChange);
@@ -1159,9 +1179,26 @@ function typeThumbKey(type: PresentationType, tone: PresentationTone): string {
   return type === 1 ? "1" : `${type}:${tone}`;
 }
 
-function paintTypeThumbs(root: HTMLElement, index: ConferenceIndex): void {
+function paintTypeThumbs(root: HTMLElement, index: ConferenceIndex, deck: PresentationDeck, project: DeckProject): void {
   const tone = appTone();
   for (const type of [1, 2, 3] as const) {
+    const own = ownTypePage(deck, project, type);
+    if (own) {
+      // The project's own page: its rail thumbnail, or one drawn now when it has none yet.
+      const images = `[data-deck-type="${type}"] img, [data-deck-sample="${type}"] img`;
+      const key = `page:${own.id}`;
+      if (own.thumb || typeThumbPending.has(key)) continue;
+      typeThumbPending.add(key);
+      void renderStudioStill(own.state, presentationStudioConfig(index, "presentation:type", own.id, project.media))
+        .then((url) => {
+          document.querySelectorAll<HTMLImageElement>(images).forEach((image) => {
+            image.src = url;
+          });
+        })
+        .catch(() => undefined)
+        .finally(() => typeThumbPending.delete(key));
+      continue;
+    }
     const key = typeThumbKey(type, tone);
     const cached = typeThumbCache.get(key);
     const images = `[data-deck-type="${type}"] img, [data-deck-sample="${type}"] img`;
@@ -1250,6 +1287,7 @@ function bindPageMenu(
     { action: "paste", label: "붙여넣기", hint: shortcut("V") },
     { action: "delete", label: "삭제", hint: IS_MAC ? "⌫" : "Delete" },
     { action: "thumbnail", label: "썸네일로 지정", hint: "" },
+    ...([1, 2, 3] as const).map((type) => ({ action: `type-${type}`, label: `유형 ${type}${typeParticle(type)} 지정`, hint: "" })),
   ];
   const menu = document.createElement("div");
   menu.className = "nav-popover studio-menu deck-page-menu";
@@ -1298,6 +1336,12 @@ function bindPageMenu(
     const cover = itemButton("thumbnail");
     const anchorPage = pageAnchor ? deck.pages[pageAnchor.at] : undefined;
     if (cover?.firstChild) cover.firstChild.textContent = anchorPage && anchorPage.id === project.thumbnailPageId ? "썸네일 지정 해제" : "썸네일로 지정";
+    for (const type of [1, 2, 3] as const) {
+      enable(`type-${type}`, pageAnchor != null, pageAnchor != null);
+      const button = itemButton(`type-${type}`);
+      const own = anchorPage && anchorPage.id === project.typePages[String(type) as "1" | "2" | "3"];
+      if (button?.firstChild) button.firstChild.textContent = own ? `유형 ${type} 지정 해제` : `유형 ${type}${typeParticle(type)} 지정`;
+    }
     menu.hidden = false;
     const margin = 8;
     const { width, height } = menu.getBoundingClientRect();
@@ -1398,7 +1442,7 @@ function bindPageMenu(
     const target = anchor;
     close();
     if (action === "copy") {
-      if (target.kind === "type") copyPageType(target.type);
+      if (target.kind === "type") copyPageType(deck, project, target.type);
       else copyPageAt(deck, target.at, project.media);
     } else if (action === "cut" && target.kind === "page") cutPageAt(deck, target.at, project.media, remember, onChange);
     else if (action === "paste") pastePageClip(deck, index, project.media, remember, onChange);
@@ -1408,6 +1452,12 @@ function bindPageMenu(
       if (!page) return;
       remember();
       project.onThumbnailPage(page.id === project.thumbnailPageId ? null : page.id);
+    } else if (action?.startsWith("type-") && target.kind === "page") {
+      const type = Number(action.slice(5));
+      const page = deck.pages[target.at];
+      if (!page || (type !== 1 && type !== 2 && type !== 3)) return;
+      remember();
+      project.onTypePage(type, page.id === project.typePages[String(type) as "1" | "2" | "3"] ? null : page.id);
     }
   };
   menu.addEventListener("click", onMenuClick);
@@ -1440,7 +1490,7 @@ function bindPageClip(
   deckRoot: HTMLElement | null,
   deck: PresentationDeck,
   index: ConferenceIndex,
-  media: string,
+  project: DeckProject,
   remember: () => void,
   onChange: () => void,
 ): void {
@@ -1461,15 +1511,15 @@ function bindPageClip(
       if (typeButton && event.code === "KeyC") {
         const type = Number(typeButton.dataset.deckType ?? typeButton.dataset.deckSample);
         if (type !== 1 && type !== 2 && type !== 3) return;
-        copyPageType(type);
+        copyPageType(deck, project, type);
       } else if (pageButton) {
         const at = Number(pageButton.dataset.deckPage);
         if (event.code === "KeyX") {
-          if (!cutPageAt(deck, at, media, remember, onChange)) {
+          if (!cutPageAt(deck, at, project.media, remember, onChange)) {
             event.preventDefault();
             return;
           }
-        } else if (!copyPageAt(deck, at, media)) return;
+        } else if (!copyPageAt(deck, at, project.media)) return;
       } else {
         return;
       }
@@ -1477,7 +1527,7 @@ function bindPageClip(
       event.stopPropagation();
       return;
     }
-    if (!pageClipIsCurrent() || !pastePageClip(deck, index, media, remember, onChange)) return;
+    if (!pageClipIsCurrent() || !pastePageClip(deck, index, project.media, remember, onChange)) return;
     event.preventDefault();
     event.stopPropagation();
   };

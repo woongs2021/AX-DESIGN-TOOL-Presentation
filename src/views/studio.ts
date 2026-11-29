@@ -1,5 +1,5 @@
 import { assetUrl, escapeHtml } from "../lib/dom.ts";
-import { PAGE_ENTER_EVENT, PAGE_FILES_EVENT, PRESENT_LAYOUT_EVENT, presentationFileUrl, presentationProjectEnabled } from "../shared/presentation-files.ts";
+import { PAGE_ENTER_EVENT, PAGE_FILES_EVENT, PRESENT_LAYOUT_EVENT, parsePresentationFile, presentationFileUrl, presentationProjectEnabled } from "../shared/presentation-files.ts";
 import { carryPageFiles, isPageMedia, removePageFile, uploadPageFiles, type PageFileSource } from "./presentation-project.ts";
 import type { CaptureRecord } from "../shared/index-types.ts";
 import { sortCaptures } from "../shared/filter.ts";
@@ -959,7 +959,10 @@ function studioSources(state: StudioState, config: StudioConfig): { srcUrl: (src
   const record =
     (state.background && config.conference?.backgrounds.find((item) => item.id === state.background?.id)) || null;
   const fileUrl = state.background?.file ? presentationFileUrl(state.background.file, config.project) : null;
-  const still = fileUrl && state.background?.mode !== "video" ? fileUrl : record?.image?.path ? assetUrl(record.image.path) : "";
+  // The page's own picture: the background in 이미지, the still of its video in 동영상.
+  const picture = state.background?.mode === "video" ? state.background.pair : state.background?.file;
+  const pictureUrl = picture ? presentationFileUrl(picture, config.project) : null;
+  const still = pictureUrl || (record?.image?.path ? assetUrl(record.image.path) : "");
   const videoUrl = state.background?.mode === "video" ? fileUrl || (record?.video?.path ? assetUrl(record.video.path) : "") : "";
   return { srcUrl, still, videoUrl };
 }
@@ -1285,8 +1288,8 @@ async function prepareStill(
     const image = imageCache.get(srcUrl(layer.src));
     return image?.complete && image.naturalWidth > 0 ? image : null;
   };
-  // A background video from the page folder shows its representative frame; a Conference background has its own still.
-  const pageVideo = state.background?.mode === "video" && state.background.file ? presentationFileUrl(state.background.file, config.project) : null;
+  // A background video from the page folder shows its representative frame, unless the page pairs it with a picture; a Conference background has its own still.
+  const pageVideo = state.background?.mode === "video" && state.background.file && !state.background.pair ? presentationFileUrl(state.background.file, config.project) : null;
   const frame = pageVideo ? await captureVideoPoster(pageVideo) : null;
   const video = videoUrl ? videoCache.get(videoUrl) : null;
   const stillImage = still ? imageCache.get(still) : undefined;
@@ -3030,7 +3033,8 @@ export function bindStudio(
   const backgroundRecord = (): ConferenceBackground | null =>
     (state.background && config.conference?.backgrounds.find((item) => item.id === state.background?.id)) || null;
   const backgroundStill = () => {
-    const file = state.background?.file && state.background.mode !== "video" ? presentationFileUrl(state.background.file, config.project) : null;
+    const picture = state.background?.mode === "video" ? state.background.pair : state.background?.file;
+    const file = picture ? presentationFileUrl(picture, config.project) : null;
     if (file) return file;
     const path = backgroundRecord()?.image?.path;
     return path ? assetUrl(path) : "";
@@ -3444,7 +3448,9 @@ export function bindStudio(
   const usePageVideo = (src: string) => {
     recordChange(() => {
       const play = state.background?.play;
-      state.background = { id: state.background?.id || "slide", mode: "video", file: src, ...(play ? { play } : {}) };
+      // The page's own picture stays as the 이미지 side.
+      const picture = [state.background?.file, state.background?.pair].find((file) => file && !isVideoSrc(file));
+      state.background = { id: state.background?.id || "slide", mode: "video", file: src, ...(picture ? { pair: picture } : {}), ...(play ? { play } : {}) };
       backgroundOn = false;
       return true;
     });
@@ -4347,12 +4353,14 @@ export function bindStudio(
     const used =
       state.layers.some((layer) => layer.kind === "image" && drop.has(layer.src)) ||
       state.background?.file === src ||
+      state.background?.pair === src ||
       (backgroundKey !== "" && drop.has(backgroundKey));
     if (!used) return;
     commitLayers(() => {
       state.layers = state.layers.filter((layer) => !(layer.kind === "image" && drop.has(layer.src)));
       selected.clear();
       pruneGroups(state);
+      if (state.background?.pair === src) delete state.background.pair;
       if (state.background && (state.background.file === src || drop.has(backgroundKey))) delete state.background;
       backgroundOn = false;
     });
@@ -4628,6 +4636,17 @@ export function bindStudio(
       const mode = button.dataset.backgroundMode === "video" ? "video" : "image";
       const id = state.background?.id ?? presetBackgroundId();
       if (!id || state.background?.mode === mode) return;
+      const own = state.background;
+      if (own?.file && own.pair) {
+        recordChange(() => {
+          state.background = { ...own, mode, file: own.pair, pair: own.file };
+          if (mode === "image") delete state.background.play;
+          backgroundOn = false;
+          return true;
+        });
+        void redraw();
+        return;
+      }
       if (mode === "video" && !config.conference?.backgrounds.find((item) => item.id === id)?.video) return;
       recordChange(() => {
         state.background = { id, mode };
@@ -7373,6 +7392,33 @@ export function bindStudio(
     return locked;
   };
   const canDelete = (picked: StudioLayer[]) => !picked.some((layer) => isLayerLocked(state, layer.id));
+  /** A page picture or video becomes the background; the page's file of the other kind stays as its pair. */
+  const pageFileLayer = (): ImageLayer | null => {
+    const [onlyId] = selected.size === 1 ? [...selected] : [];
+    const layer = onlyId ? layerById(onlyId) : undefined;
+    return layer?.kind === "image" && parsePresentationFile(layer.src) && (!isMotionSrc(layer.src) || isVideoSrc(layer.src)) && !isLayerLocked(state, layer.id) ? layer : null;
+  };
+  const layerToBackground = () => {
+    const layer = pageFileLayer();
+    if (!layer) return;
+    const video = isVideoSrc(layer.src);
+    const bg = state.background;
+    const other = [bg?.file, bg?.pair].find((file) => file && isVideoSrc(file) !== video);
+    commitLayers(() => {
+      state.background = {
+        id: bg?.id || presetBackgroundId() || "slide",
+        mode: video ? "video" : "image",
+        file: layer.src,
+        ...(other ? { pair: other } : {}),
+        ...(video && layer.play ? { play: layer.play } : {}),
+      };
+      state.layers = state.layers.filter((item) => item.id !== layer.id);
+      selected.clear();
+      pruneGroups(state);
+      backgroundOn = false;
+    });
+    showToast(video ? "배경 동영상으로 설정했습니다." : "배경 이미지로 설정했습니다.");
+  };
   const deleteLayers = () => {
     const picked = selectedLayers();
     const dropBackground = backgroundOn && state.background != null;
@@ -7472,6 +7518,7 @@ export function bindStudio(
     { action: "crop", label: "크롭하기" },
     { action: "adjust", label: "수정" },
     { action: "fit", label: "화면에 맞추기" },
+    { action: "background", label: "배경으로 설정" },
     { action: "motion-off", label: "모션 적용 취소" },
     { action: "link", label: "하이퍼링크" },
     { action: "delete", label: "삭제", hint: IS_MAC ? "⌫" : "Delete" },
@@ -7561,6 +7608,12 @@ export function bindStudio(
         return layer.kind === "image" && Boolean(imageMediaSize(layer));
       });
     }
+    const toBackground = menuButton("background");
+    if (toBackground) {
+      const layer = pageFileLayer();
+      toBackground.hidden = !layer;
+      toBackground.textContent = layer && isVideoSrc(layer.src) ? "배경 동영상으로 설정" : "배경 이미지로 설정";
+    }
     const motionOff = menuButton("motion-off");
     if (motionOff) {
       const moving = layersWithMotion();
@@ -7610,6 +7663,7 @@ export function bindStudio(
     } else if (action === "adjust") openImageAdjust();
     else if (action === "fit") fitSelection();
     else if (action === "motion-off") removeLayerMotions();
+    else if (action === "background") layerToBackground();
     else if (action === "link") {
       const target = layerLinkTarget();
       if (target) openLinkDialog(target);

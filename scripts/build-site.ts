@@ -30,12 +30,13 @@ function copyProjectMedia(appDir: string, projectId: string, projectDir: string)
     if (typeof id === "string") folders.set(id, join(root, name));
   }
   const deck = JSON.parse(readFileSync(join(projectDir, PROJECT_DECK_FILE), "utf8")) as {
-    pages?: { state?: { layers?: { src?: unknown }[]; background?: { file?: unknown } } }[];
+    pages?: { state?: { layers?: { src?: unknown }[]; background?: { file?: unknown; pair?: unknown } } }[];
   };
   const srcs = new Set<string>();
   for (const page of deck.pages ?? []) {
     for (const layer of page.state?.layers ?? []) if (typeof layer.src === "string") srcs.add(layer.src);
     if (typeof page.state?.background?.file === "string") srcs.add(page.state.background.file);
+    if (typeof page.state?.background?.pair === "string") srcs.add(page.state.background.pair);
   }
   // A video pasted from Motions shows its poster in stills (PDF, PPTX, thumbnails); deck.json names only the video.
   for (const src of [...srcs]) {

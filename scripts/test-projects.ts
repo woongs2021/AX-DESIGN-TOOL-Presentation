@@ -280,4 +280,12 @@ assert.equal(parseHash("#/studio").name, "notfound");
 assert.equal(parseHash("#/presentation/../x").name, "notfound");
 assert.equal(hrefFor({ name: "projects" }), "#/projects");
 
-console.log("OK: project model, new project, thumbnail page, sort, relative time, titles, migration, browser store, dev server folders, and routes");
+{
+  // A project's own 유형 1·2·3 pages live in project.json, only when set.
+  const typed = parseProjectMeta({ ...PROJECT_1, typePages: { "1": "page-dd", "2": "page-19", "4": "page-x", "3": "../x" } }, "project 2");
+  assert.deepEqual(typed?.typePages, { "1": "page-dd", "2": "page-19" }, "only 유형 1·2·3 with page ids are kept");
+  assert.deepEqual(Object.keys(storedProjectMeta(typed!)), ["id", "title", "thumbnailPageId", "typePages", "createdAt", "updatedAt"]);
+  assert.equal(parseProjectMeta(PROJECT_1, "project 1")?.typePages, undefined);
+}
+
+console.log("OK: project model, new project, thumbnail page, type pages, sort, relative time, titles, migration, browser store, dev server folders, and routes");

@@ -31,6 +31,7 @@ import {
   uniqueTitle,
   type ListedProject,
   type ProjectMeta,
+  type ProjectTypePages,
   type ProjectSort,
   type ProjectView,
 } from "./shared/projects.ts";
@@ -54,7 +55,7 @@ export type Project = {
   thumbnailSource: string | null;
 };
 
-type MetaEdit = { title?: string; thumbnailPageId?: string | null; updatedAt?: string };
+type MetaEdit = { title?: string; thumbnailPageId?: string | null; typePages?: ProjectTypePages; updatedAt?: string };
 type BrowserProject = ProjectMeta & { media: string };
 /** What ax-projects holds. */
 type BrowserRecord = {
@@ -140,6 +141,7 @@ function withEdits(project: Project, edit: MetaEdit | undefined): Project {
     const title = cleanTitle(edit.title);
     if (title) meta.title = title;
     if (edit.thumbnailPageId !== undefined) meta.thumbnailPageId = edit.thumbnailPageId;
+    if (edit.typePages !== undefined) meta.typePages = edit.typePages;
   }
   return { ...project, meta };
 }
@@ -249,10 +251,10 @@ function titles(): string[] {
 }
 
 /** Adds a browser-only project with these pages. */
-function addBrowserProject(title: string, pages: PresentationPage[], media: string | null, thumbnailPageId: string | null): Project | null {
+function addBrowserProject(title: string, pages: PresentationPage[], media: string | null, thumbnailPageId: string | null, typePages?: ProjectTypePages): Project | null {
   const now = new Date().toISOString();
   const id = newProjectId();
-  const meta: ProjectMeta = { id, dir: "", title, thumbnailPageId, createdAt: now, updatedAt: now };
+  const meta: ProjectMeta = { id, dir: "", title, thumbnailPageId, ...(typePages ? { typePages } : {}), createdAt: now, updatedAt: now };
   const project: Project = { meta, origin: "browser", media: media ?? id, defaults: null, thumbnail: null, thumbnailSource: null };
   const deck: PresentationDeck = { selected: 0, pages };
   try {
@@ -289,7 +291,7 @@ export async function createProject(tone: PresentationTone): Promise<Project | n
 export async function duplicateProject(source: Project, tone: PresentationTone): Promise<Project | null> {
   const deck = projectDeck(source, tone);
   const title = copyTitle(source.meta.title, titles());
-  if (!projectsOnDisk()) return addBrowserProject(title, structuredClone(deck.pages).map((page) => ({ ...page, thumb: "" })), source.media, source.meta.thumbnailPageId);
+  if (!projectsOnDisk()) return addBrowserProject(title, structuredClone(deck.pages).map((page) => ({ ...page, thumb: "" })), source.media, source.meta.thumbnailPageId, source.meta.typePages);
   return addListed(await post({ action: "duplicate", source: source.meta.id, title, deck: storedDeck(deck.pages) }));
 }
 
@@ -337,6 +339,27 @@ export async function setThumbnailPage(project: Project, pageId: string | null):
     else record.edits[id] = { ...record.edits[id], thumbnailPageId: pageId };
   });
   if (saved) project.meta.thumbnailPageId = pageId;
+  return saved;
+}
+
+/** The page this project uses for 유형 `type`. Null goes back to the shared template. */
+export async function setTypePage(project: Project, type: 1 | 2 | 3, pageId: string | null): Promise<boolean> {
+  const id = project.meta.id;
+  if (project.origin === "disk") {
+    const item = await post({ action: "type-page", id, type, pageId });
+    if (item === undefined) return false;
+    applyListed(project, item);
+    return true;
+  }
+  const typePages: ProjectTypePages = { ...project.meta.typePages };
+  if (pageId) typePages[String(type) as "1" | "2" | "3"] = pageId;
+  else delete typePages[String(type) as "1" | "2" | "3"];
+  const saved = editRecord((record) => {
+    const created = record.created.find((item) => item.id === id);
+    if (created) created.typePages = typePages;
+    else record.edits[id] = { ...record.edits[id], typePages };
+  });
+  if (saved) project.meta.typePages = typePages;
   return saved;
 }
 
