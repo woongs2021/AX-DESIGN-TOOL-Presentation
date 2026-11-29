@@ -44,12 +44,17 @@ export type MotionLayout = {
   box: { x: number; y: number; w: number; h: number };
 };
 
-/** Seconds. intro: 등장 → 유지 → (퇴장). cycle: one period that loops without a seam. */
+/**
+ * Seconds. intro: 등장 → 유지 → 퇴장, where a loop always comes back to its first frame: the preset's own exit, or the
+ * intro played backwards (reverse). Played once, it stays at 유지. cycle: one period that loops without a seam.
+ */
 export type MotionTimeline = {
   timing: "intro" | "cycle";
   intro: number;
   hold: number;
   outro: number;
+  /** The outro is the intro played backwards, to its first frame. */
+  reverse: boolean;
   period: number;
   speed: number;
   loop: boolean;
@@ -61,7 +66,7 @@ export type MotionInput = { values: MotionValues; text: MotionLayout | null; ima
 export type MotionPrepared = { layout: MotionLayout | null; images: CanvasImageSource[]; timeline: MotionTimeline };
 
 export type MotionFrame = {
-  /** Timeline seconds at speed 1: 0 → intro, held at intro, then the outro. A cycle runs 0 → period. */
+  /** Timeline seconds at speed 1: 0 → intro, held at intro, then the outro (or intro → 0 when it reverses). A cycle runs 0 → period. */
   t: number;
   /** Seconds since the start at this speed, never held. For blinking carets and the like. */
   clock: number;
@@ -96,7 +101,7 @@ export type MotionPreset = {
   posterAt: number;
   /** Seconds at speed 1: the intro, or one cycle. Self-contained: uses only its arguments. */
   duration: (input: MotionInput, kit: MotionKit) => number;
-  /** Seconds of the exit played before a loop starts again. Self-contained. */
+  /** Seconds of the preset's own exit played before a loop starts again; without one (or 0) the intro plays backwards. Self-contained. */
   outro?: (input: MotionInput, kit: MotionKit) => number;
   /** Draws one frame in motion units. Self-contained: uses only its arguments, so code copy can paste its source. */
   draw: (ctx: CanvasRenderingContext2D, frame: MotionFrame, kit: MotionKit) => void;

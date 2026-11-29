@@ -1,6 +1,6 @@
 import { assetUrl, escapeHtml } from "../lib/dom.ts";
 import { PAGE_ENTER_EVENT, PAGE_FILES_EVENT, PRESENT_LAYOUT_EVENT, presentationFileUrl, presentationProjectEnabled } from "../shared/presentation-files.ts";
-import { isPageMedia, removePageFile, uploadPageFiles, type PageFileSource } from "./presentation-project.ts";
+import { carryPageFiles, isPageMedia, removePageFile, uploadPageFiles, type PageFileSource } from "./presentation-project.ts";
 import type { CaptureRecord } from "../shared/index-types.ts";
 import { sortCaptures } from "../shared/filter.ts";
 import {
@@ -107,7 +107,7 @@ import {
 import { kit } from "../motions/kit.ts";
 import { findMotionPreset } from "../motions/index.ts";
 import { imageSquare, layerMotionValues, textLayout, textSquare } from "../motions/layer.ts";
-import type { MotionPrepared, MotionPreset, MotionValues } from "../shared/motions.ts";
+import type { MotionKind, MotionPrepared, MotionPreset, MotionValues } from "../shared/motions.ts";
 import { closeLayerMotion, openLayerMotion, type LayerMotionSetup } from "./layer-motion.ts";
 import {
   CONFERENCE_PRESETS,
@@ -476,6 +476,8 @@ let stopStudioKeys: (() => void) | null = null;
 let layerClipboard: StudioLayer[] = [];
 let clipboardGroups: string[][] = [];
 let layerClipboardOwner: StudioState | null = null;
+/** Project (media) whose page files the copied objects point at, so a paste into another project copies them. */
+let layerClipboardMedia = "";
 /** Which copy happened last, so a page paste does not swallow an object paste (or a video copied in Motions). */
 let clipKind: "page" | "layer" | "motion" | null = null;
 let layerMenu: HTMLElement | null = null;
@@ -2602,7 +2604,8 @@ export function renderStudio(state: StudioState, config: StudioConfig): string {
                 <div class="studio__select-frame studio__crop-frame" id="studio-crop-frame" hidden></div>
                 <div class="studio__marquee" id="studio-marquee" hidden></div>
                 <div class="studio__layer-pills" id="studio-layer-pills" hidden>
-                  <button type="button" class="studio__layer-motion-btn" id="studio-layer-motion" hidden></button>
+                  <button type="button" class="studio__layer-motion-btn" data-layer-motion="typography" hidden></button>
+                  <button type="button" class="studio__layer-motion-btn" data-layer-motion="image" hidden></button>
                   <button type="button" class="studio__layer-link-btn" id="studio-layer-link" hidden></button>
                 </div>
                 ${["nw", "n", "ne", "e", "se", "s", "sw", "w"].map((edge) => `<span class="studio__handle studio__handle--crop" data-crop="${edge}" hidden></span>`).join("")}
@@ -2820,7 +2823,7 @@ export function bindStudio(
   const splitter = root.querySelector<HTMLElement>("#studio-splitter");
   const studio = root.querySelector<HTMLElement>(".studio");
   const overlay = root.querySelector<HTMLElement>("#studio-overlay");
-  const layerMotionButton = root.querySelector<HTMLButtonElement>("#studio-layer-motion");
+  const layerMotionButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-layer-motion]")];
   const layerLinkButton = root.querySelector<HTMLButtonElement>("#studio-layer-link");
   const layerPills = root.querySelector<HTMLElement>("#studio-layer-pills");
   const cropFrame = root.querySelector<HTMLElement>("#studio-crop-frame");
@@ -6060,11 +6063,6 @@ export function bindStudio(
     },
     true,
   );
-  const singleText = (): TextLayer | null => {
-    const [onlyId] = selected.size === 1 ? [...selected] : [];
-    const layer = onlyId && !isLayerLocked(state, onlyId) ? layerById(onlyId) : undefined;
-    return layer && isTextLayer(layer) && layer.text.trim() ? layer : null;
-  };
   /** The one selected text or picture (any picture, video too) a link can go on. */
   const layerLinkTarget = (): TextLayer | ImageLayer | null => {
     const [onlyId] = selected.size === 1 ? [...selected] : [];
@@ -6143,26 +6141,41 @@ export function bindStudio(
     input.focus();
     input.select();
   };
-  const layerMotionTarget = (): TextLayer | ImageLayer | null => {
-    const image = singleImage();
-    return image && !isMotionSrc(image.src) ? image : singleText();
-  };
+  /**
+   * The texts (with words) or pictures (not gifs or videos) a motion goes on: the unlocked ones in the selection, a
+   * group's members included. One motion is applied to all of them, and each plays it in its own place.
+   */
+  const layerMotionTargets = (kind: MotionKind): (TextLayer | ImageLayer)[] =>
+    selectedLayers().filter((layer): layer is TextLayer | ImageLayer => {
+      if (isLayerLocked(state, layer.id)) return false;
+      return kind === "image" ? layer.kind === "image" && !isMotionSrc(layer.src) : isTextLayer(layer) && Boolean(layer.text.trim());
+    });
   syncLayerMotionButton = () => {
-    if (!layerMotionButton || !layerLinkButton || !layerPills) return;
+    if (!layerLinkButton || !layerPills) return;
     const idle = editing || cropping || state.code.trim();
-    const target = idle ? null : layerMotionTarget();
     const linked = idle ? null : layerLinkTarget();
-    const anchor = target ?? linked;
-    const box = anchor ? hits.find((hit) => hit.id === anchor.id) : undefined;
-    layerPills.hidden = !anchor || !box;
-    if (!anchor || !box) return;
-    layerMotionButton.hidden = !target;
-    if (target) {
-      const preset = layerMotionPreset(target);
-      const label = target.kind === "image" ? "이미지 모션" : "텍스트 모션";
-      layerMotionButton.innerHTML = `${LAYER_MOTION_ICON}<span>${label}${preset ? ` · ${escapeHtml(preset.name)}` : ""}</span>`;
-      layerMotionButton.title = preset ? `${label}: ${preset.name}. 눌러서 바꾸기` : `${label} 고르기`;
+    const anchored = new Set<string>(linked ? [linked.id] : []);
+    for (const button of layerMotionButtons) {
+      const kind = button.dataset.layerMotion === "image" ? "image" : "typography";
+      const targets = idle ? [] : layerMotionTargets(kind);
+      button.hidden = targets.length === 0;
+      if (targets.length === 0) continue;
+      for (const layer of targets) anchored.add(layer.id);
+      const presets = new Set(targets.map((layer) => layerMotionPreset(layer)));
+      const preset = presets.size === 1 ? [...presets][0] : null;
+      const label = kind === "image" ? "이미지 모션" : "텍스트 모션";
+      const count = targets.length > 1 ? ` ${targets.length}개` : "";
+      button.innerHTML = `${LAYER_MOTION_ICON}<span>${label}${count}${preset ? ` · ${escapeHtml(preset.name)}` : ""}</span>`;
+      button.title = preset ? `${label}${count}: ${preset.name}. 눌러서 바꾸기` : `${label}${count} 고르기`;
     }
+    const boxes = hits.filter((hit) => anchored.has(hit.id));
+    layerPills.hidden = boxes.length === 0;
+    if (boxes.length === 0) return;
+    const box = {
+      x: Math.min(...boxes.map((hit) => hit.x)),
+      y: Math.min(...boxes.map((hit) => hit.y)),
+      bottom: Math.max(...boxes.map((hit) => hit.y + hit.h)),
+    };
     const link = linked?.link;
     layerLinkButton.hidden = !link;
     if (link) {
@@ -6171,28 +6184,36 @@ export function bindStudio(
     }
     const above = box.y * viewScale > 48;
     layerPills.dataset.side = above ? "above" : "below";
-    placeAt(layerPills, box.x, above ? box.y : box.y + box.h);
+    placeAt(layerPills, box.x, above ? box.y : box.bottom);
   };
-  const openLayerMotionFor = (layer: TextLayer | ImageLayer) => {
+  /** The popup previews the first layer; 적용 puts the motion on every one of them. */
+  const openLayerMotionFor = (layers: (TextLayer | ImageLayer)[]) => {
+    const layer = layers[0];
+    if (!layer) return;
     stopLayerMotions();
     paint();
     const image = layer.kind === "image" ? imageOf(layer) : null;
+    const label = layer.kind === "image" ? "이미지 모션" : "텍스트 모션";
     openLayerMotion({
       subject: {
         kind: layer.kind === "image" ? "image" : "typography",
-        title: layer.kind === "image" ? "이미지 모션" : "텍스트 모션",
+        title: layers.length > 1 ? `${label} · ${layers.length}개에 함께 적용` : label,
         setup: (_preset, values) => layerMotionSetup(layer, state, { ...values, background: "transparent" }, image),
       },
-      motion: layer.motion ?? null,
+      motion: layers.find((item) => item.motion)?.motion ?? null,
       onApply: (motion) => {
         const changed = recordChange(() => {
-          if (motion) {
-            layer.motion = motion;
-            return true;
+          let any = false;
+          for (const item of layers) {
+            if (motion) {
+              item.motion = structuredClone(motion);
+              any = true;
+            } else if (item.motion) {
+              delete item.motion;
+              any = true;
+            }
           }
-          if (!layer.motion) return false;
-          delete layer.motion;
-          return true;
+          return any;
         });
         if (!changed) return;
         void redraw().then(() => playLayerMotions());
@@ -6218,10 +6239,21 @@ export function bindStudio(
     }
     return null;
   };
-  layerMotionButton?.addEventListener("click", () => {
-    const target = layerMotionTarget();
-    if (target) openLayerMotionFor(target);
-  });
+  for (const button of layerMotionButtons) {
+    button.addEventListener("click", () => openLayerMotionFor(layerMotionTargets(button.dataset.layerMotion === "image" ? "image" : "typography")));
+  }
+  /** Selected texts and pictures that play a motion, a group's included. */
+  const layersWithMotion = () => selectedLayers().filter((layer): layer is TextLayer | ImageLayer => (layer.kind === "image" || isTextLayer(layer)) && Boolean(layer.motion));
+  const removeLayerMotions = () => {
+    const layers = layersWithMotion();
+    if (layers.length === 0) return;
+    recordChange(() => {
+      for (const layer of layers) delete layer.motion;
+      return true;
+    });
+    void redraw().then(() => playLayerMotions());
+    showToast("모션 적용을 취소했습니다.");
+  };
 
   const setEnter = (mode: LayerEnter) => {
     const picked = enterTargets();
@@ -7210,6 +7242,7 @@ export function bindStudio(
     if (picked.length === 0) return;
     layerClipboard = structuredClone(picked);
     layerClipboardOwner = state;
+    layerClipboardMedia = config.project ?? "";
     clipKind = "layer";
     // Drop any picture still on the system clipboard, so the next paste is this object.
     void navigator.clipboard.writeText("\u200b").catch(() => undefined);
@@ -7220,9 +7253,22 @@ export function bindStudio(
   };
   const pasteLayers = (at: Point | null) => {
     if (layerClipboard.length === 0 || clipKind === "page") return;
+    const copies = structuredClone(layerClipboard);
+    const project = config.project ?? "";
+    if (layerClipboardMedia !== project && config.pageId) {
+      // Objects from another project: their page files are copied into this page first.
+      const pageId = config.pageId;
+      void carryPageFiles([{ layers: copies }], layerClipboardMedia, project, pageId).then(({ missed }) => {
+        if (missed) showToast(`다른 프로젝트의 파일 ${missed}개를 옮기지 못했습니다.`);
+        if (canvas.isConnected) placeLayers(copies, at);
+      });
+      return;
+    }
+    placeLayers(copies, at);
+  };
+  const placeLayers = (copies: StudioLayer[], at: Point | null) => {
     const keepPlace = layerClipboardOwner != null && layerClipboardOwner !== state;
     commitLayers(() => {
-      const copies = structuredClone(layerClipboard);
       const leftOf = (layer: StudioLayer) =>
         layer.kind === "line" ? Math.min(layer.x, layer.x2) : layer.kind === "pen" ? Math.min(...layer.points.map((point) => point.x)) : layer.x;
       const topOf = (layer: StudioLayer) =>
@@ -7426,6 +7472,7 @@ export function bindStudio(
     { action: "crop", label: "크롭하기" },
     { action: "adjust", label: "수정" },
     { action: "fit", label: "화면에 맞추기" },
+    { action: "motion-off", label: "모션 적용 취소" },
     { action: "link", label: "하이퍼링크" },
     { action: "delete", label: "삭제", hint: IS_MAC ? "⌫" : "Delete" },
   ];
@@ -7514,6 +7561,13 @@ export function bindStudio(
         return layer.kind === "image" && Boolean(imageMediaSize(layer));
       });
     }
+    const motionOff = menuButton("motion-off");
+    if (motionOff) {
+      const moving = layersWithMotion();
+      motionOff.hidden = moving.length === 0;
+      const kinds = new Set(moving.map((layer) => (layer.kind === "image" ? "이미지 " : "텍스트 ")));
+      motionOff.textContent = `${kinds.size === 1 ? [...kinds][0] : ""}모션 적용 취소`;
+    }
     const linkButton = menuButton("link");
     if (linkButton) {
       const target = layerLinkTarget();
@@ -7555,6 +7609,7 @@ export function bindStudio(
       if (layer) startCrop(layer);
     } else if (action === "adjust") openImageAdjust();
     else if (action === "fit") fitSelection();
+    else if (action === "motion-off") removeLayerMotions();
     else if (action === "link") {
       const target = layerLinkTarget();
       if (target) openLinkDialog(target);

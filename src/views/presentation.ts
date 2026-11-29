@@ -3,7 +3,7 @@
  * The left rail is the ten pages. The right side is the selected Slide.
  */
 import { PAGE_ENTER_EVENT, PRESENT_LAYOUT_EVENT } from "../shared/presentation-files.ts";
-import { syncPresentationProject } from "./presentation-project.ts";
+import { carryPageFiles, holdPageFiles, syncPresentationProject, type HeldFile } from "./presentation-project.ts";
 import {
   bindStudio,
   conferenceStudioConfig,
@@ -72,7 +72,13 @@ let renameAt: number | null = null;
 let pickedType: PresentationType = 1;
 const typeThumbCache = new Map<string, string>();
 const typeThumbPending = new Set<string>();
-type PageClip = { kind: "type"; type: PresentationType } | { kind: "pages"; pages: PresentationPage[] };
+/**
+ * Copied pages keep the project (media) their pres: files belong to, so a paste into another project copies them. Cut
+ * pages also hold their files, whose folder went with the page.
+ */
+type PageClip =
+  | { kind: "type"; type: PresentationType }
+  | { kind: "pages"; pages: PresentationPage[]; media: string; held?: Map<string, HeldFile> };
 let pageClip: PageClip | null = null;
 const IS_MAC = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 const PAGE_LONG_PRESS_MS = 500;
@@ -123,36 +129,42 @@ function copyPageType(type: PresentationType): void {
   notePageClip();
 }
 
-function copyPageAt(deck: PresentationDeck, at: number): boolean {
+function copyPageAt(deck: PresentationDeck, at: number, media: string): boolean {
   const pages = pageAts(deck, at).flatMap((item) => deck.pages[item] ?? []);
   if (!pages.length) return false;
-  pageClip = { kind: "pages", pages: pages.map(duplicatePresentationPage) };
+  pageClip = { kind: "pages", pages: pages.map(duplicatePresentationPage), media };
   notePageClip();
   return true;
 }
 
-function cutPageAt(deck: PresentationDeck, at: number, remember: () => void, onChange: () => void): boolean {
+function cutPageAt(deck: PresentationDeck, at: number, media: string, remember: () => void, onChange: () => void): boolean {
   const ats = pageAts(deck, at);
   const pages = ats.flatMap((item) => deck.pages[item] ?? []);
   if (!pages.length) return false;
-  remember();
-  const before = snapDeck(deck);
-  if (!removePresentationPages(deck, ats)) {
+  if (pages.length >= deck.pages.length) {
     showToast("페이지는 한 장 이상 남아야 합니다.");
     return false;
   }
-  markDeck(before);
-  pageClip = { kind: "pages", pages: pages.map((page) => structuredClone(page)) };
-  notePageClip();
-  clearPicked();
-  onChange();
-  document.querySelector<HTMLButtonElement>(`[data-deck-page="${deck.selected}"]`)?.focus({ preventScroll: true });
+  remember();
+  // The files are read before the pages (and so their folders) go.
+  void holdPageFiles(pages.map((page) => page.state), media).then((held) => {
+    const before = snapDeck(deck);
+    if (!removePresentationPages(deck, deck.pages.flatMap((page, item) => (pages.includes(page) ? [item] : [])))) return;
+    markDeck(before);
+    pageClip = { kind: "pages", pages: pages.map((page) => structuredClone(page)), media, held };
+    notePageClip();
+    clearPicked();
+    onChange();
+    document.querySelector<HTMLButtonElement>(`[data-deck-page="${deck.selected}"]`)?.focus({ preventScroll: true });
+  });
   return true;
 }
 
-function pastePageClip(deck: PresentationDeck, index: ConferenceIndex, remember: () => void, onChange: () => void): boolean {
+function pastePageClip(deck: PresentationDeck, index: ConferenceIndex, media: string, remember: () => void, onChange: () => void): boolean {
   if (!pageClip) return false;
   remember();
+  const from = pageClip.kind === "pages" ? pageClip.media : media;
+  const held = pageClip.kind === "pages" ? pageClip.held : undefined;
   const created = pageClip.kind === "type"
     ? [createTypedPage(pageClip.type, index, appTone())]
     : pageClip.pages.map((page) => (deck.pages.some((item) => item.id === page.id) ? duplicatePresentationPage(page) : structuredClone(page)));
@@ -165,7 +177,24 @@ function pastePageClip(deck: PresentationDeck, index: ConferenceIndex, remember:
   }
   onChange();
   document.querySelector<HTMLButtonElement>(`[data-deck-page="${deck.selected}"]`)?.focus({ preventScroll: true });
+  if (from !== media || held?.size) void carryPages(created, from, media, held, onChange);
   return true;
+}
+
+/**
+ * Pages pasted from another project, or cut ones: once the render has made their folders, each page's files are copied
+ * into its own folder (or this browser on the deployed site), and the pages show the copies.
+ */
+async function carryPages(pages: PresentationPage[], from: string, to: string, held: Map<string, HeldFile> | undefined, onChange: () => void): Promise<void> {
+  let copied = 0;
+  let missed = 0;
+  for (const page of pages) {
+    const result = await carryPageFiles([page.state], from, to, page.id, held);
+    copied += result.copied;
+    missed += result.missed;
+  }
+  if (missed) showToast(`다른 프로젝트의 파일 ${missed}개를 옮기지 못했습니다.`);
+  if (copied) onChange();
 }
 
 function deletePageAt(deck: PresentationDeck, at: number, remember: () => void, onChange: () => void): boolean {
@@ -667,8 +696,6 @@ export function bindPresentation(
   stopDeckKeys?.();
   stopDeckKeys = null;
   if (historyDeck !== deck) {
-    // Another project opened. Its pages read files from its own folders, so copied pages do not carry over.
-    if (historyDeck && pageClip?.kind === "pages") pageClip = null;
     if (historyDeck) {
       railScroll = { top: 0, left: 0 };
       renameAt = null;
@@ -830,7 +857,7 @@ export function bindPresentation(
   paintMissingThumbs(root, deck, index, project);
   paintTypeThumbs(root, index);
   bindRailScroll(root);
-  bindPageClip(deckRoot, deck, index, remember, onChange);
+  bindPageClip(deckRoot, deck, index, project.media, remember, onChange);
   bindPageMenu(deckRoot, deck, index, project, remember, onChange);
   bindDeckKeys(deckRoot, deck, remember, onChange);
   syncPresentationProject(project.id, deck, onChange);
@@ -1372,9 +1399,9 @@ function bindPageMenu(
     close();
     if (action === "copy") {
       if (target.kind === "type") copyPageType(target.type);
-      else copyPageAt(deck, target.at);
-    } else if (action === "cut" && target.kind === "page") cutPageAt(deck, target.at, remember, onChange);
-    else if (action === "paste") pastePageClip(deck, index, remember, onChange);
+      else copyPageAt(deck, target.at, project.media);
+    } else if (action === "cut" && target.kind === "page") cutPageAt(deck, target.at, project.media, remember, onChange);
+    else if (action === "paste") pastePageClip(deck, index, project.media, remember, onChange);
     else if (action === "delete" && target.kind === "page") deletePageAt(deck, target.at, remember, onChange);
     else if (action === "thumbnail" && target.kind === "page") {
       const page = deck.pages[target.at];
@@ -1413,6 +1440,7 @@ function bindPageClip(
   deckRoot: HTMLElement | null,
   deck: PresentationDeck,
   index: ConferenceIndex,
+  media: string,
   remember: () => void,
   onChange: () => void,
 ): void {
@@ -1437,11 +1465,11 @@ function bindPageClip(
       } else if (pageButton) {
         const at = Number(pageButton.dataset.deckPage);
         if (event.code === "KeyX") {
-          if (!cutPageAt(deck, at, remember, onChange)) {
+          if (!cutPageAt(deck, at, media, remember, onChange)) {
             event.preventDefault();
             return;
           }
-        } else if (!copyPageAt(deck, at)) return;
+        } else if (!copyPageAt(deck, at, media)) return;
       } else {
         return;
       }
@@ -1449,7 +1477,7 @@ function bindPageClip(
       event.stopPropagation();
       return;
     }
-    if (!pageClipIsCurrent() || !pastePageClip(deck, index, remember, onChange)) return;
+    if (!pageClipIsCurrent() || !pastePageClip(deck, index, media, remember, onChange)) return;
     event.preventDefault();
     event.stopPropagation();
   };

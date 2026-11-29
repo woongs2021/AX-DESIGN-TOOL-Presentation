@@ -1,8 +1,8 @@
 /**
  * Images added in this browser before page folders existed (IndexedDB ax-studio-uploads). Layers point at them as upload:<id>.
- * New files go to the page folder; these are only read so older pages still show them. The one exception is a video
- * pasted from Motions on the deployed site, which has no page folders: it is kept here with its poster, as
- * upload:motion-….<ext> so it is still known as a video.
+ * New files go to the page folder; these are only read so older pages still show them. Two exceptions on the deployed
+ * site, which has no page folders: a video pasted from Motions is kept here with its poster, as upload:motion-….<ext>
+ * so it is still known as a video, and a page file pasted from another project is kept here as upload:page-….<ext>.
  */
 import { UPLOAD_PREFIX } from "./shared/studio.ts";
 
@@ -71,14 +71,23 @@ export async function loadUploads(): Promise<void> {
 }
 
 /** Keeps a video pasted from Motions in this browser and returns its layer source. Null when it cannot be stored. */
-export async function addMotionUpload(blob: Blob, name: string, poster: Blob): Promise<string | null> {
+export function addMotionUpload(blob: Blob, name: string, poster: Blob): Promise<string | null> {
+  return storeUpload("motion", blob, name, poster);
+}
+
+/** Keeps a page file pasted from another project in this browser and returns its layer source. Null when it cannot be stored. */
+export function addPageCopyUpload(blob: Blob, name: string, poster: Blob | null): Promise<string | null> {
+  return storeUpload("page", blob, name, poster ?? undefined);
+}
+
+async function storeUpload(kind: string, blob: Blob, name: string, poster: Blob | undefined): Promise<string | null> {
   const ext = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
   const stored: StoredUpload = {
-    id: `motion-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`,
+    id: `${kind}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`,
     name,
     createdAt: new Date().toISOString(),
     blob,
-    poster,
+    ...(poster ? { poster } : {}),
   };
   try {
     await run("readwrite", (store) => store.put(stored));

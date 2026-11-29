@@ -201,9 +201,9 @@ const dotted: MotionPreset = {
   id: "typo-dotted",
   kind: "typography",
   name: "점선",
-  summary: "글자 윤곽이 점선으로 그려지고 점들이 윤곽을 따라 흐른다",
+  summary: "글자 윤곽이 점선으로 그려지고 점들이 윤곽을 따라 흐르다 다시 지워진다",
   timing: "cycle",
-  posterAt: 0.8,
+  posterAt: 0.62,
   defaults: { font: "montserrat", weight: 300, strongWeight: 700 },
   strength: rangeParam("dot", "점 크기", 1, 16, 0.5, 5, "px"),
   params: [
@@ -228,7 +228,9 @@ const dotted: MotionPreset = {
     const repeat = pattern[0] + pattern[1];
     const turns = Math.round((kit.num(v, "flow", 60) * period) / repeat);
     const offset = (turns * repeat * t) / period;
-    const reveal = v.reveal ? kit.ease("inOut3", kit.clamp(t / (period * 0.45))) : 1;
+    // 그려지기: drawn left to right, then erased left to right, so the cycle ends where it began.
+    const reveal = v.reveal ? kit.ease("inOut3", kit.clamp(t / (period * 0.4))) : 1;
+    const erase = v.reveal ? kit.ease("inOut3", kit.clamp((t - period * 0.78) / (period * 0.22))) : 0;
     ctx.lineWidth = dot;
     ctx.lineCap = dash ? "butt" : "round";
     ctx.lineJoin = "round";
@@ -236,9 +238,10 @@ const dotted: MotionPreset = {
     ctx.lineDashOffset = -offset;
     ctx.strokeStyle = String(v.color);
     ctx.save();
-    if (reveal < 1) {
+    if (reveal < 1 || erase > 0) {
+      const left = layout.box.x - 30 + (layout.box.w + 60) * erase;
       ctx.beginPath();
-      ctx.rect(0, 0, layout.box.x - 30 + (layout.box.w + 60) * reveal, 1080);
+      ctx.rect(left, 0, layout.box.x - 30 + (layout.box.w + 60) * reveal - left, 1080);
       ctx.clip();
     }
     for (const c of layout.chars) {
@@ -248,7 +251,7 @@ const dotted: MotionPreset = {
     ctx.restore();
     ctx.setLineDash([]);
     if (String(v.fill) === "after") {
-      const fill = v.reveal ? kit.ease("out3", kit.clamp((t - period * 0.45) / (period * 0.2))) : 1;
+      const fill = v.reveal ? kit.ease("out3", kit.clamp((t - period * 0.4) / (period * 0.15))) * (1 - kit.ease("in3", kit.clamp((t - period * 0.68) / (period * 0.1)))) : 1;
       if (fill > 0) {
         ctx.globalAlpha = (fill * kit.num(v, "fillAlpha", 100)) / 100;
         kit.drawChars(ctx, frame, String(v.color));
@@ -384,7 +387,7 @@ const wave: MotionPreset = {
   name: "웨이브",
   summary: "글자들이 물결처럼 오르내린다",
   timing: "cycle",
-  posterAt: 0.62,
+  posterAt: 0.5,
   defaults: { font: "pretendard", weight: 200, strongWeight: 800, spacing: 0.09 },
   strength: rangeParam("amp", "진폭", 0, 160, 1, 40, "px"),
   params: [
@@ -392,7 +395,7 @@ const wave: MotionPreset = {
     rangeParam("period", "주기", 0.5, 6, 0.1, 2.4, "초"),
     rangeParam("tilt", "흔들림 회전", 0, 30, 1, 6, "°"),
     rangeParam("pulse", "크기 펄스", 0, 40, 1, 0, "%"),
-    toggleParam("appear", "물결 따라 나타나기", true),
+    toggleParam("appear", "물결 따라 나타났다 사라지기", true),
   ],
   duration: (input, kit) => {
     const period = kit.num(input.values, "period", 2.4);
@@ -415,8 +418,9 @@ const wave: MotionPreset = {
       let alpha = 1;
       let lift = 0;
       if (v.appear) {
+        // In along the wave over the first 30%, out in the same order over the last 30%: gone when the cycle ends.
         const start = (c.k / Math.max(1, layout.steps)) * total * 0.3;
-        alpha = kit.clamp((frame.t - start) / 0.3);
+        alpha = kit.clamp(Math.min((frame.t - start) / 0.3, (total * 0.7 + start - frame.t) / 0.3));
         lift = (1 - kit.ease("out3", alpha)) * amp;
       }
       if (alpha <= 0) continue;
@@ -532,9 +536,12 @@ const glitch: MotionPreset = {
     let event = -1;
     for (let i = 0; i < count; i += 1) {
       const start = ((i + kit.hash(i, seed, 3) * 0.6) * period) / count;
-      if (frame.t >= start && frame.t < start + length) {
-        strength = Math.sin(Math.PI * ((frame.t - start) / length));
-        event = i;
+      // A burst that runs past the end of the cycle finishes at its start, so the loop has no seam.
+      for (const at of [frame.t, frame.t + period]) {
+        if (at >= start && at < start + length) {
+          strength = Math.sin(Math.PI * ((at - start) / length));
+          event = i;
+        }
       }
     }
     const base = kit.layer(frame, "glitch:base");
