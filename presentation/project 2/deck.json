@@ -99,7 +99,7 @@
             "id": "footer-1",
             "kind": "body",
             "text": "Speech",
-            "x": 126,
+            "x": 124,
             "y": 2020,
             "size": 36,
             "fontId": "montserrat",
@@ -164,7 +164,7 @@
             "kind": "title",
             "text": "생성형 AI에서 에이전틱 AI, 그리고 AX까지: 브랜드-패키지 디자인 프로세스의 확장",
             "x": 114.5,
-            "y": 138,
+            "y": 136,
             "size": 112,
             "fontId": "pretendard",
             "color": "#fcfcff",
@@ -210,7 +210,7 @@
             "id": "title",
             "kind": "title",
             "text": "WE ARE IN THE AI ARA",
-            "x": 766.5,
+            "x": 764.5,
             "y": 972,
             "size": 200,
             "fontId": "montserrat",
@@ -220,7 +220,13 @@
             "weight": 400,
             "italic": false,
             "underline": false,
-            "align": "center"
+            "align": "center",
+            "motion": {
+              "preset": "typo-progressive-blur",
+              "values": {
+                "speed": 1
+              }
+            }
           },
           {
             "id": "body",
@@ -540,7 +546,7 @@
             "id": "layer-mwnkyw9g-191dcv",
             "kind": "image",
             "src": "pres:page-4e0f73f7-dc03-4b6e-8117-d2ad2df515c1/ai glasses-2.mp4",
-            "x": 1333,
+            "x": 1357,
             "y": 493,
             "width": 1174,
             "radius": 12,
@@ -956,6 +962,36 @@
       }
     },
     {
+      "id": "page-76f9bbdb-ab80-4dcc-93f1-932f9d21cdf1",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mx20bx40-n74wvy",
+            "kind": "image",
+            "src": "pres:page-76f9bbdb-ab80-4dcc-93f1-932f9d21cdf1/motion-img-carousel-20261130-004155.gif",
+            "x": 783.5,
+            "y": -56.5,
+            "width": 2273,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
       "id": "page-9de298ae-427a-4f85-8239-f522e62710b9",
       "type": 1,
       "tone": null,
@@ -1026,52 +1062,6 @@
       }
     },
     {
-      "id": "page-1f3fa24d-77ac-406f-a780-a0f69a46c590",
-      "type": 1,
-      "tone": null,
-      "role": "content",
-      "state": {
-        "presetId": "conf-slide",
-        "cardWidth": 3840,
-        "cardHeight": 2160,
-        "themeSlug": "",
-        "color": "#4065f8",
-        "radius": 0,
-        "code": "",
-        "panel": "design",
-        "controlsWidth": 281,
-        "layers": [
-          {
-            "id": "layer-mx1mve11-uv11ps",
-            "kind": "title",
-            "text": "VISUAL DESIGN",
-            "x": 112,
-            "y": 112,
-            "size": 200,
-            "fontId": "montserrat",
-            "color": "#fcfcff",
-            "gradient": null,
-            "blend": "normal",
-            "weight": 400,
-            "italic": false,
-            "underline": false,
-            "align": "left"
-          },
-          {
-            "id": "layer-mx1mw2qx-nep5od",
-            "kind": "image",
-            "src": "pres:page-1f3fa24d-77ac-406f-a780-a0f69a46c590/image-2.png",
-            "x": 0,
-            "y": 378.5,
-            "width": 3840,
-            "radius": 12,
-            "crop": null,
-            "blend": "normal"
-          }
-        ]
-      }
-    },
-    {
       "id": "page-32d72aa5-5dad-4045-bebc-62d37883729f",
       "type": 1,
       "tone": null,
@@ -1123,6 +1113,52 @@
             "src": "pres:page-61f5534d-a1ce-400e-b9ed-a2ce31abc221/image.png",
             "x": 0,
             "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-1f3fa24d-77ac-406f-a780-a0f69a46c590",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#4065f8",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 281,
+        "layers": [
+          {
+            "id": "layer-mx1mve11-uv11ps",
+            "kind": "title",
+            "text": "VISUAL DESIGN",
+            "x": 112,
+            "y": 112,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mx1mw2qx-nep5od",
+            "kind": "image",
+            "src": "pres:page-1f3fa24d-77ac-406f-a780-a0f69a46c590/image-2.png",
+            "x": 0,
+            "y": 378.5,
             "width": 3840,
             "radius": 12,
             "crop": null,
@@ -1558,7 +1594,11 @@
             "width": 1118,
             "radius": 12,
             "crop": null,
-            "blend": "normal"
+            "blend": "normal",
+            "motion": {
+              "preset": "img-progressive-blur",
+              "values": {}
+            }
           },
           {
             "id": "layer-mx1nv09f-uhj6a9",
@@ -1569,7 +1609,11 @@
             "width": 900,
             "radius": 12,
             "crop": null,
-            "blend": "normal"
+            "blend": "normal",
+            "motion": {
+              "preset": "img-progressive-blur",
+              "values": {}
+            }
           },
           {
             "id": "layer-mx1nv73o-qyv11k",
@@ -1580,7 +1624,11 @@
             "width": 876,
             "radius": 12,
             "crop": null,
-            "blend": "normal"
+            "blend": "normal",
+            "motion": {
+              "preset": "img-progressive-blur",
+              "values": {}
+            }
           },
           {
             "id": "layer-mx1nvis9-y6aze9",
@@ -1591,8 +1639,20 @@
             "width": 1052,
             "radius": 12,
             "crop": null,
-            "blend": "normal"
+            "blend": "normal",
+            "motion": {
+              "preset": "img-progressive-blur",
+              "values": {}
+            }
           }
+        ],
+        "groups": [
+          [
+            "layer-mx1nuqr7-1uqdcz",
+            "layer-mx1nv09f-uhj6a9",
+            "layer-mx1nv73o-qyv11k",
+            "layer-mx1nvis9-y6aze9"
+          ]
         ]
       }
     },
@@ -1636,19 +1696,30 @@
         "cardWidth": 3840,
         "cardHeight": 2160,
         "themeSlug": "",
-        "color": "#010102",
+        "color": "#cbc9cd",
         "radius": 0,
         "code": "",
         "panel": "design",
         "controlsWidth": 360,
         "layers": [
           {
-            "id": "layer-mx1nyu6h-klbq3w",
+            "id": "layer-mx1s5lkg-dodizr",
             "kind": "image",
-            "src": "pres:page-d79d4cd2-bdd5-4b7e-a55b-a12bebce6c03/image.png",
-            "x": 0,
-            "y": 0,
-            "width": 3840,
+            "src": "pres:page-d79d4cd2-bdd5-4b7e-a55b-a12bebce6c03/loop_900px.gif",
+            "x": 606.5,
+            "y": 635,
+            "width": 2627,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          },
+          {
+            "id": "layer-mx1s7ehg-h50oxv",
+            "kind": "image",
+            "src": "pres:page-d79d4cd2-bdd5-4b7e-a55b-a12bebce6c03/image-2.png",
+            "x": 119.5,
+            "y": 104.5,
+            "width": 3280,
             "radius": 12,
             "crop": null,
             "blend": "normal"
@@ -1736,10 +1807,10 @@
             "id": "layer-mx1pc29d-9er4n0",
             "kind": "image",
             "src": "pres:page-2152d2b1-695c-413c-a511-c983caaa9304/pixel-atelier-10s.gif",
-            "x": 718,
-            "y": 307,
-            "width": 2404,
-            "radius": 12,
+            "x": 581,
+            "y": 241.5,
+            "width": 2678,
+            "radius": 72,
             "crop": null,
             "blend": "normal"
           }
@@ -1766,12 +1837,13 @@
             "id": "layer-mx1pe0bt-51rxoj",
             "kind": "image",
             "src": "pres:page-7d863e0f-4b8d-4274-b219-2d598745b634/image.png",
-            "x": 0,
-            "y": 0,
+            "x": -4.5,
+            "y": -6.5,
             "width": 3840,
             "radius": 12,
             "crop": null,
-            "blend": "normal"
+            "blend": "normal",
+            "link": "https://woongs2021.github.io/Hermes-project-webapp/#home"
           }
         ]
       }
