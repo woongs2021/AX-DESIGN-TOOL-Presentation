@@ -248,6 +248,668 @@
       }
     },
     {
+      "id": "page-423abc6f-f09a-495d-8411-bb466ada3fb0",
+      "type": 2,
+      "tone": "dark",
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 353,
+        "layers": [
+          {
+            "id": "layer-mwnkzuaz-24x7bx",
+            "kind": "image",
+            "src": "pres:page-423abc6f-f09a-495d-8411-bb466ada3fb0/midjourney 2-2.mp4",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": {
+              "x": 0.05555555555555555,
+              "y": 0,
+              "w": 0.8888888888888888,
+              "h": 1
+            },
+            "blend": "normal"
+          },
+          {
+            "id": "layer-mwjdkj2k-l1hg0z",
+            "kind": "shape",
+            "shape": "rect",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "height": 2160,
+            "radius": 0,
+            "color": "#000000",
+            "shadow": {
+              "size": 0,
+              "blur": 0,
+              "distance": 0,
+              "opacity": 55
+            },
+            "stroke": {
+              "width": 0,
+              "opacity": 100,
+              "color": "#ffffff",
+              "gradient": null
+            },
+            "blend": "normal",
+            "opacity": 70,
+            "blurFrom": 0,
+            "blurTo": 0,
+            "gradient": null,
+            "inner": 0.38,
+            "nodes": null
+          },
+          {
+            "id": "image",
+            "kind": "image",
+            "src": "",
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal",
+            "opacity": 0
+          },
+          {
+            "id": "body",
+            "kind": "body",
+            "text": "Gen AI",
+            "x": 229,
+            "y": 973,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left",
+            "enter": "once"
+          },
+          {
+            "id": "layer-mwjdm7k5-ds1y4p",
+            "kind": "body",
+            "text": "Agentic AI",
+            "x": 1534.5,
+            "y": 973,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left",
+            "enter": "once"
+          },
+          {
+            "id": "layer-mwjdmcro-urla4w",
+            "kind": "body",
+            "text": "AX",
+            "x": 3342.5,
+            "y": 973,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left",
+            "enter": "once"
+          },
+          {
+            "id": "layer-mwjdmlc4-u12ox7",
+            "kind": "line",
+            "x": 1041.5,
+            "y": 1064.5,
+            "x2": 1361.5,
+            "y2": 1064.5,
+            "stroke": 12,
+            "cap": "butt",
+            "start": false,
+            "end": true,
+            "color": "#ffffff",
+            "enter": "once"
+          },
+          {
+            "id": "layer-mwjdmssv-xp03ht",
+            "kind": "line",
+            "x": 2761.5,
+            "y": 1064.5,
+            "x2": 3081.5,
+            "y2": 1064.5,
+            "stroke": 12,
+            "cap": "butt",
+            "start": false,
+            "end": true,
+            "color": "#ffffff",
+            "enter": "once"
+          }
+        ],
+        "groups": [
+          [
+            "body",
+            "layer-mwjdm7k5-ds1y4p",
+            "layer-mwjdmcro-urla4w",
+            "layer-mwjdmssv-xp03ht",
+            "layer-mwjdmlc4-u12ox7"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "page-4e0f73f7-dc03-4b6e-8117-d2ad2df515c1",
+      "type": 2,
+      "tone": "dark",
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#001c33",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "image",
+            "kind": "image",
+            "src": "",
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal",
+            "opacity": 0
+          },
+          {
+            "id": "body",
+            "kind": "body",
+            "text": "",
+            "x": 0,
+            "y": 0,
+            "size": 32,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjb85e-hn89u5",
+            "kind": "title",
+            "text": "AI Cheating",
+            "x": 112,
+            "y": 112,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjd2y9-0dwxta",
+            "kind": "title",
+            "text": "AI로 이제 무엇이든 할 수 있다",
+            "x": 112,
+            "y": 391.5,
+            "size": 92,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 300,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnkdveq-6kbka2",
+            "kind": "body",
+            "text": "Speech",
+            "x": 128,
+            "y": 2040,
+            "size": 28,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnkdveq-2n4cav",
+            "kind": "body",
+            "text": "AX Design",
+            "x": 2472,
+            "y": 2040,
+            "size": 28,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnkdveq-l4mzd7",
+            "kind": "body",
+            "text": "2026",
+            "x": 3635,
+            "y": 2040,
+            "size": 28,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnkyw9g-191dcv",
+            "kind": "image",
+            "src": "pres:page-4e0f73f7-dc03-4b6e-8117-d2ad2df515c1/ai glasses-2.mp4",
+            "x": 1333,
+            "y": 493,
+            "width": 1174,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          },
+          {
+            "id": "layer-mx1l59l5-7p8zp2",
+            "kind": "body",
+            "text": "AI Design",
+            "x": 1270,
+            "y": 2020,
+            "size": 36,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-d0d2a02f-3b82-4cee-b7bf-9f082cf125a2",
+      "type": 2,
+      "tone": "dark",
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mwnjquji-90iio5",
+            "kind": "image",
+            "src": "pres:page-d0d2a02f-3b82-4cee-b7bf-9f082cf125a2/image.png",
+            "x": 816,
+            "y": 465.5,
+            "width": 2208,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          },
+          {
+            "id": "image",
+            "kind": "image",
+            "src": "",
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal",
+            "opacity": 0
+          },
+          {
+            "id": "body",
+            "kind": "body",
+            "text": "",
+            "x": 0,
+            "y": 0,
+            "size": 32,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjb85e-hn89u5",
+            "kind": "title",
+            "text": "What now?",
+            "x": 112,
+            "y": 112,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjd2y9-0dwxta",
+            "kind": "title",
+            "text": "지금은?",
+            "x": 112,
+            "y": 391.5,
+            "size": 92,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 300,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjnqn8-p59i8t",
+            "kind": "body",
+            "text": "Speech",
+            "x": 128,
+            "y": 2040,
+            "size": 28,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjnqn8-n9eb7c",
+            "kind": "body",
+            "text": "Woonghee Park",
+            "x": 1230,
+            "y": 2040,
+            "size": 28,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjnqn8-xsxc91",
+            "kind": "body",
+            "text": "AX Design",
+            "x": 2472,
+            "y": 2040,
+            "size": 28,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnjnqn8-mu3cby",
+            "kind": "body",
+            "text": "2026",
+            "x": 3635,
+            "y": 2040,
+            "size": 28,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-6c4a141a-9559-4df5-9614-465a2d7ca0d9",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mwnkvbtp-oy3lmk",
+            "kind": "image",
+            "src": "pres:page-6c4a141a-9559-4df5-9614-465a2d7ca0d9/image.png",
+            "x": 273,
+            "y": 439,
+            "width": 3291,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          },
+          {
+            "id": "layer-mwnkvhbz-96bvt1",
+            "kind": "title",
+            "text": "Workflow : Early 2026",
+            "x": 112,
+            "y": 112,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnkvhbz-svbii9",
+            "kind": "title",
+            "text": "디자인 워크플로우 2026년 상반기",
+            "x": 112,
+            "y": 391.5,
+            "size": 92,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 300,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-9edd07c2-fe88-4930-9584-7a21ef776c7c",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mx1lbsh9-dykngh",
+            "kind": "image",
+            "src": "pres:page-9edd07c2-fe88-4930-9584-7a21ef776c7c/comfyui_5x_1280w.gif",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": {
+              "x": 0.05972222222222224,
+              "y": 0,
+              "w": 0.8805555555555555,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-104dd83d-30e9-4325-b5d5-a61a4c483dd9",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mwnkvhbz-96bvt1",
+            "kind": "title",
+            "text": "Workflow : Late 2026",
+            "x": 112,
+            "y": 112,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnkvhbz-svbii9",
+            "kind": "title",
+            "text": "디자인 워크플로우 2026년 하반기",
+            "x": 112,
+            "y": 391.5,
+            "size": 92,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 300,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mwnkxqwo-4nm3d0",
+            "kind": "image",
+            "src": "pres:page-104dd83d-30e9-4325-b5d5-a61a4c483dd9/image.png",
+            "x": 271,
+            "y": 678,
+            "width": 3408,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-5230d075-5b0a-42bb-bcaa-8cb294553ede",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mwnm63z4-yykhmc",
+            "kind": "image",
+            "src": "pres:page-5230d075-5b0a-42bb-bcaa-8cb294553ede/image.png",
+            "x": 737,
+            "y": 0,
+            "width": 2366,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
       "id": "page-9de298ae-427a-4f85-8239-f522e62710b9",
       "type": 1,
       "tone": null,
@@ -262,7 +924,24 @@
         "code": "",
         "panel": "design",
         "controlsWidth": 360,
-        "layers": []
+        "layers": [
+          {
+            "id": "layer-mx1l76t3-evfwa8",
+            "kind": "image",
+            "src": "pres:page-9de298ae-427a-4f85-8239-f522e62710b9/tube_mockups.gif",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": {
+              "x": 5.9211894646675e-17,
+              "y": 0.08077830188679247,
+              "w": 0.9999999999999999,
+              "h": 0.8384433962264151
+            },
+            "blend": "normal"
+          }
+        ]
       }
     },
     {
@@ -280,7 +959,24 @@
         "code": "",
         "panel": "design",
         "controlsWidth": 360,
-        "layers": []
+        "layers": [
+          {
+            "id": "layer-mx1l8jt4-1y7qgo",
+            "kind": "image",
+            "src": "pres:page-7472dbc4-c948-4681-bda1-04419ffb335b/패키지디자인.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": {
+              "x": 0.011319281811085114,
+              "y": 0,
+              "w": 0.9773614363778298,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
       }
     },
     {
@@ -298,11 +994,101 @@
         "code": "",
         "panel": "design",
         "controlsWidth": 360,
-        "layers": []
+        "layers": [
+          {
+            "id": "layer-mx1l9eq8-oh6ii6",
+            "kind": "image",
+            "src": "pres:page-32d72aa5-5dad-4045-bebc-62d37883729f/image.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
       }
     },
     {
       "id": "page-61f5534d-a1ce-400e-b9ed-a2ce31abc221",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 342,
+        "layers": [
+          {
+            "id": "layer-mx1l9xbg-hed4hx",
+            "kind": "image",
+            "src": "pres:page-61f5534d-a1ce-400e-b9ed-a2ce31abc221/image.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-1f3fa24d-77ac-406f-a780-a0f69a46c590",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mx1lajv6-ipjbhi",
+            "kind": "image",
+            "src": "pres:page-1f3fa24d-77ac-406f-a780-a0f69a46c590/image.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-3b8c46cc-70a1-4333-8b08-4cfc7cabda2b",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": []
+      }
+    },
+    {
+      "id": "page-ca44f552-3b8f-4ebc-bfad-c3ce2e55894e",
       "type": 1,
       "tone": null,
       "role": "content",
