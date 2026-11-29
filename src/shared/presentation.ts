@@ -359,6 +359,16 @@ function storedPage({ id, type, tone, role, state, name }: PresentationPage) {
   return label ? { id, type, tone, role, state, name: label } : { id, type, tone, role, state };
 }
 
+/** The deck.json stamp this browser's working deck was saved against. Null without a working deck or a recorded stamp. */
+export function workingDeckStamp(projectId: string): string | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(projectDeckKey(projectId)) ?? "null") as { defaults?: unknown } | null;
+    return typeof raw?.defaults === "string" ? raw.defaults : null;
+  } catch {
+    return null;
+  }
+}
+
 export function clearPresentationDeck(projectId: string): void {
   localStorage.removeItem(projectDeckKey(projectId));
 }

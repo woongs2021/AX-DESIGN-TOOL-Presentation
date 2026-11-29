@@ -215,6 +215,17 @@ function useHistory(owner: string): void {
   historyOwner = owner;
 }
 
+/** Forgets one owner's undo steps, so ⌘Z falls through to the deck history. */
+export function dropStudioHistory(owner: string): void {
+  histories.delete(owner);
+  if (owner !== historyOwner) return;
+  undoStack = [];
+  redoStack = [];
+  undoZoom = [];
+  redoZoom = [];
+  gesture = null;
+}
+
 const videoCache = new Map<string, HTMLVideoElement>();
 let videoPaused = false;
 let stopVideoLoop: (() => void) | null = null;
@@ -2565,6 +2576,7 @@ export function renderStudio(state: StudioState, config: StudioConfig): string {
           </div>
           <button type="button" class="button button--secondary studio__reset" id="studio-set-page-default">단일 페이지 현상태 기본값으로 세팅</button>
           <button type="button" class="button button--secondary studio__reset" id="studio-set-deck-default">전체 페이지 현상태 기본값으로 세팅</button>
+          <button type="button" class="button button--secondary studio__reset" id="studio-load-page-default">단일 페이지 기본값 불러오기</button>
         </div>
 
         <div id="studio-panel-code" role="tabpanel" aria-labelledby="studio-tab-code"${designSelected ? " hidden" : ""}>
@@ -2654,6 +2666,8 @@ export function bindStudio(
     /** 기본값 세팅. Each resolves false when the defaults file could not be written. */
     onSetPageDefault?: () => Promise<boolean>;
     onSetDeckDefault?: () => Promise<boolean>;
+    /** 기본값 불러오기: the page becomes its saved version. Absent when the defaults lack this page. */
+    onLoadPageDefault?: () => void;
   },
 ): void {
   stopVideoLoop?.();
@@ -4071,6 +4085,19 @@ export function bindStudio(
   };
   bindDefault("#studio-set-page-default", "이 페이지만 지금 상태로 기본값에 세팅하고 진행하시겠습니까?", "이 페이지를 기본값으로 세팅하였습니다.", actions.onSetPageDefault);
   bindDefault("#studio-set-deck-default", "전체 페이지를 지금 상태로 기본값에 세팅하고 진행하시겠습니까?", "전체 페이지를 기본값으로 세팅하였습니다.", actions.onSetDeckDefault);
+  const loadDefault = root.querySelector<HTMLButtonElement>("#studio-load-page-default");
+  if (loadDefault) {
+    const load = actions.onLoadPageDefault;
+    loadDefault.disabled = !load;
+    loadDefault.title = load ? "" : "저장된 기본값에 없는 페이지입니다.";
+    loadDefault.addEventListener("click", () => {
+      void (async () => {
+        if (!load || !(await confirmProceed("이 페이지를 저장된 기본값으로 바꾸고 진행하시겠습니까? 바꾼 뒤에도 ⌘Z로 되돌릴 수 있습니다."))) return;
+        load();
+        showToast("이 페이지를 기본값으로 불러왔습니다.");
+      })();
+    });
+  }
   titleInput.addEventListener("focus", () => beginGesture(titleInput));
   titleInput.addEventListener("input", () => {
     panelText("title").text = titleInput.value;

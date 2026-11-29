@@ -29,6 +29,8 @@ import {
   setLastOpened,
   setThumbnailPage,
   setTypePage,
+  adoptProjectDefaults,
+  defaultsChangedOnDisk,
   writeProjectDefaults,
   type Project,
 } from "./projects-store.ts";
@@ -201,6 +203,7 @@ function deckProject(project: Project): DeckProject {
         showToast(pageId ? `이 페이지를 이 프로젝트의 유형 ${type}${type === 3 ? "으로" : "로"} 지정했습니다.` : `유형 ${type} 지정을 해제했습니다. 공통 유형 ${type} 샘플을 씁니다.`);
       })();
     },
+    defaultPage: (pageId) => defaultPresentationDeck(project.defaults)?.pages.find((page) => page.id === pageId) ?? null,
   };
 }
 
@@ -278,6 +281,8 @@ function render(): void {
     bindProjects(app, { index: conference, tone: readStoredMode(), onChange: render });
     return;
   }
+  // Ask before the editor binds, so the page folders are not synced to a deck the user may drop.
+  if (askDiskDefaults(project)) return;
   const deck = projectDeck(project, readStoredMode());
   const setDefaults = async (pages: PresentationDeck["pages"]) => {
     const ok = projectsOnDisk() && (await writeProjectDefaults(project, pages));
@@ -294,6 +299,31 @@ function render(): void {
     saveDeck(project, deck);
     render();
   });
+}
+
+/** Projects already asked, this session, whether to open their changed deck.json. */
+const askedDefaults = new Set<string>();
+
+/**
+ * Localhost: when deck.json changed outside this browser (an edit on disk, a pull), asks once whether to open it in
+ * place of this browser's working deck. True while the question is open; the answer renders again.
+ */
+function askDiskDefaults(project: Project): boolean {
+  if (askedDefaults.has(project.meta.id) || !defaultsChangedOnDisk(project)) return false;
+  askedDefaults.add(project.meta.id);
+  void confirmProceed(
+    `'${project.meta.title}'의 기본값(deck.json)이 이 브라우저의 작업본과 다르게 바뀌었습니다. 기본값을 불러올까요? 진행하면 기본값 세팅 뒤 이 브라우저에서만 고친 내용은 사라지고, 취소하면 지금 작업본을 그대로 씁니다.`,
+  ).then((ok) => {
+    if (ok) {
+      adoptProjectDefaults(project);
+      showToast("저장된 기본값을 불러왔습니다.");
+    } else {
+      // Kept: from now on it counts as made against this deck.json.
+      saveDeck(project, projectDeck(project, readStoredMode()));
+    }
+    render();
+  });
+  return true;
 }
 
 function bindSettingsMenu(app: HTMLElement): void {
