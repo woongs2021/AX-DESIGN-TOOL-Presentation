@@ -380,6 +380,58 @@ if (typeof document !== "undefined") {
   window.addEventListener("keydown", unlock, true);
 }
 
+/** The Media Source type a WebM's header names. Null when the bytes are not a WebM with VP8 or VP9 video. */
+function webmType(head: Uint8Array): string | null {
+  if (head[0] !== 0x1a || head[1] !== 0x45 || head[2] !== 0xdf || head[3] !== 0xa3) return null;
+  const text = new TextDecoder("latin1").decode(head);
+  const video = text.includes("V_VP9") ? "vp9" : text.includes("V_VP8") ? "vp8" : null;
+  const audio = text.includes("A_OPUS") ? "opus" : text.includes("A_VORBIS") ? "vorbis" : null;
+  return video ? `video/webm; codecs="${audio ? `${video},${audio}` : video}"` : null;
+}
+
+/**
+ * VS Code's built-in browser cannot open a WebM file (its FFmpeg has no WebM demuxer), so a transparent motion
+ * pasted from Motions showed nothing there. Media Source parses WebM on its own, alpha included, so the file is read
+ * and fed through it instead.
+ */
+async function playThroughMediaSource(video: HTMLVideoElement, url: string): Promise<void> {
+  if (typeof MediaSource === "undefined" || video.getAttribute("src") !== url) return;
+  let bytes: ArrayBuffer;
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return;
+    bytes = await response.arrayBuffer();
+  } catch {
+    return;
+  }
+  const type = webmType(new Uint8Array(bytes, 0, Math.min(bytes.byteLength, 65536)));
+  // The player may have stopped or moved on to another file while the bytes came.
+  if (!type || !MediaSource.isTypeSupported(type) || video.getAttribute("src") !== url) return;
+  const source = new MediaSource();
+  const objectUrl = URL.createObjectURL(source);
+  source.addEventListener(
+    "sourceopen",
+    () => {
+      URL.revokeObjectURL(objectUrl);
+      const buffer = source.addSourceBuffer(type);
+      buffer.addEventListener("updateend", () => {
+        if (source.readyState === "open") source.endOfStream();
+      }, { once: true });
+      buffer.appendBuffer(bytes);
+    },
+    { once: true },
+  );
+  video.src = objectUrl;
+  // Its play() failed with the file; a clip still meant to play starts again.
+  if (hearing.has(video)) playClip(video);
+}
+
+/** Sets a video's file. A WebM this browser cannot open plays through Media Source. */
+function setVideoSource(video: HTMLVideoElement, url: string): void {
+  video.addEventListener("error", () => void playThroughMediaSource(video, url), { once: true });
+  video.src = url;
+}
+
 /** One element per URL, kept across renders so the file loads once. Looping follows the page. */
 function backgroundVideo(url: string): HTMLVideoElement {
   const cached = videoCache.get(url);
@@ -387,7 +439,7 @@ function backgroundVideo(url: string): HTMLVideoElement {
   const video = document.createElement("video");
   video.playsInline = true;
   video.preload = "auto";
-  video.src = url;
+  setVideoSource(video, url);
   videoCache.set(url, video);
   return video;
 }
@@ -504,7 +556,15 @@ export function pageClipIsCurrent(): boolean {
   return clipKind === "page";
 }
 
-/** Motions copied a video, so the next ⌘V in the editor pastes it. */
+/**
+ * A motion kept in this browser: restored after a reload (`latest` false: a copy made here since still wins), or
+ * copied in another tab (`latest` true). The system clipboard is left alone, since this tab did not copy.
+ */
+export function noteStoredMotionClip(latest: boolean): void {
+  if (latest || clipKind === null) clipKind = "motion";
+}
+
+/** Motions copied a video or GIF, so the next ⌘V in the editor pastes it. */
 export function noteMotionClip(): void {
   clipKind = "motion";
   // Drop any picture still on the system clipboard, so the next paste is this video.
@@ -5614,7 +5674,7 @@ export function bindStudio(
     const video = document.createElement("video");
     video.playsInline = true;
     video.preload = "auto";
-    video.src = url;
+    setVideoSource(video, url);
     const player: MotionPlayer = {
       id: layer.id,
       url,
@@ -5655,7 +5715,10 @@ export function bindStudio(
         canvas.width = frame.width;
         canvas.height = frame.height;
       }
-      canvas.getContext("2d")?.drawImage(frame, 0, 0);
+      const ctx = canvas.getContext("2d");
+      // Each decoded frame is the whole picture. On a GIF with a clear background the last frame would show through and trail.
+      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      ctx?.drawImage(frame, 0, 0);
     };
     const player: MotionPlayer = {
       id: layer.id,
@@ -8776,32 +8839,34 @@ export function bindStudio(
     }
   };
   /**
-   * The video copied in Motions, at its own size. On localhost it goes into the page folder with its poster beside it
-   * (<name>.poster.png, the still that PDF, PPTX, and thumbnails show); on the deployed site it is kept in this browser.
+   * The video or GIF copied in Motions, at its own size. On localhost it goes into the page folder, a video with its
+   * poster beside it (<name>.poster.png, the still that PDF, PPTX, and thumbnails show); on the deployed site it is
+   * kept in this browser.
    */
   const pasteMotion = async () => {
     const clip = getMotionClip();
     if (!clip) return;
     const at = nextPastePoint();
     const name = motionFileName(clip.presetId, new Date(), clip.ext);
+    const noun = clip.ext === "gif" ? "모션 GIF를" : "모션 영상을";
     let src: string | null = null;
     if (presentationProjectEnabled()) {
       const pageId = config.pageId;
       const project = config.project ?? "";
       const [saved] = pageId ? await uploadPageFiles(project, pageId, [new File([clip.blob], name, { type: clip.type })]) : [];
       if (saved && pageId) {
-        await uploadPageFiles(project, pageId, [new File([clip.poster], posterNameFor(saved.name), { type: "image/png" })]);
+        if (clip.poster) await uploadPageFiles(project, pageId, [new File([clip.poster], posterNameFor(saved.name), { type: "image/png" })]);
         src = saved.src;
       }
     } else {
       src = await addMotionUpload(clip.blob, name, clip.poster);
     }
     if (!src) {
-      showToast("모션 영상을 붙여 넣지 못했습니다.");
+      showToast(`${noun} 붙여 넣지 못했습니다.`);
       return;
     }
     await insertImage(src, at, "native", clip.loop ? undefined : "once");
-    showToast("모션 영상을 붙여 넣었습니다.");
+    showToast(`${noun} 붙여 넣었습니다.`);
   };
   const onPaste = (event: ClipboardEvent) => {
     if (!canvas.isConnected || exporting) return;

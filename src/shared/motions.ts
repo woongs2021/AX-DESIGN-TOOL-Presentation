@@ -361,8 +361,8 @@ function pad2(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-/** "motion-typo-shine-20261126-153012.webm": the page-folder name of a pasted motion video. */
-export function motionFileName(presetId: string, date: Date, ext: "webm" | "mp4"): string {
+/** "motion-typo-shine-20261126-153012.webm": the page-folder name of a pasted motion video or GIF. */
+export function motionFileName(presetId: string, date: Date, ext: "webm" | "mp4" | "gif"): string {
   const day = `${date.getFullYear()}${pad2(date.getMonth() + 1)}${pad2(date.getDate())}`;
   const time = `${pad2(date.getHours())}${pad2(date.getMinutes())}${pad2(date.getSeconds())}`;
   return `motion-${presetId}-${day}-${time}.${ext}`;
