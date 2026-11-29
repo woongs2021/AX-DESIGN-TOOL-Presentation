@@ -168,6 +168,11 @@ export type StudioBackground = {
   mode: "image" | "video";
   /** A pres: file from the page folder. Used on localhost instead of the conference asset. */
   file?: string;
+  /**
+   * The page's own file for the other mode: its picture while the video plays, or its video while the picture shows.
+   * 이미지·동영상 switch between the two, and the picture is the video's still (PDF, PPTX, PNG, thumbnails).
+   */
+  pair?: string;
   /** How the video plays. Absent means it loops. */
   play?: MediaPlay;
 };
@@ -742,7 +747,8 @@ function parseBackground(raw: unknown): StudioBackground | null {
   const file = typeof value.file === "string" && parsePresentationFile(value.file) ? value.file : "";
   const mode = value.mode === "video" ? "video" : "image";
   const play = mode === "video" && (value.play === "once" || value.play === "loop") ? value.play : undefined;
-  return { id: value.id, mode, ...(file ? { file } : {}), ...(play ? { play } : {}) };
+  const pair = file && typeof value.pair === "string" && parsePresentationFile(value.pair) && isVideoSrc(value.pair) !== isVideoSrc(file) ? value.pair : "";
+  return { id: value.id, mode, ...(file ? { file } : {}), ...(pair ? { pair } : {}), ...(play ? { play } : {}) };
 }
 
 /** A stored studio state (baseline or saved card), upgraded to layers. Null when it is not a studio state. */

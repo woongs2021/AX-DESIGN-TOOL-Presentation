@@ -35,6 +35,7 @@ type Action =
   | { action: "rename"; id?: unknown; title?: unknown }
   | { action: "delete"; id?: unknown }
   | { action: "thumbnail-page"; id?: unknown; pageId?: unknown }
+  | { action: "type-page"; id?: unknown; type?: unknown; pageId?: unknown }
   | { action: "thumbnail"; id?: unknown; image?: unknown }
   | { action: "deck"; id?: unknown; deck?: unknown };
 
@@ -134,6 +135,7 @@ function duplicate(source: unknown, title: unknown, rawDeck: unknown): ListedPro
     dir: basename(dir),
     title: name,
     thumbnailPageId: from.meta.thumbnailPageId,
+    ...(from.meta.typePages ? { typePages: from.meta.typePages } : {}),
     createdAt: now,
     updatedAt: now,
   };
@@ -161,6 +163,15 @@ export function applyProjectAction(body: Action): ListedProject | null {
     const pageId = body.pageId === null ? null : typeof body.pageId === "string" && /^[\w-]+$/.test(body.pageId) ? body.pageId : undefined;
     if (pageId === undefined) throw new BadRequest("page");
     writeMeta(dir, { ...meta, thumbnailPageId: pageId });
+  } else if (body.action === "type-page") {
+    const type = body.type === 1 || body.type === 2 || body.type === 3 ? (String(body.type) as "1" | "2" | "3") : null;
+    const pageId = body.pageId === null ? null : typeof body.pageId === "string" && /^[\w-]+$/.test(body.pageId) ? body.pageId : undefined;
+    if (!type) throw new BadRequest("type");
+    if (pageId === undefined) throw new BadRequest("page");
+    const typePages = { ...meta.typePages };
+    if (pageId) typePages[type] = pageId;
+    else delete typePages[type];
+    writeMeta(dir, { ...meta, typePages });
   } else if (body.action === "thumbnail") {
     const match = typeof body.image === "string" ? /^data:image\/webp;base64,([A-Za-z0-9+/=]+)$/.exec(body.image) : null;
     if (!match?.[1]) throw new BadRequest("image");

@@ -294,6 +294,7 @@ function pageFileSources(items: CarriedContent[]): Set<string> {
   for (const item of items) {
     for (const layer of item.layers) if (layer.kind === "image" && parsePresentationFile(layer.src)) sources.add(layer.src);
     if (item.background?.file && parsePresentationFile(item.background.file)) sources.add(item.background.file);
+    if (item.background?.pair && parsePresentationFile(item.background.pair)) sources.add(item.background.pair);
     if (item.themeSlug && parsePresentationFile(item.themeSlug)) sources.add(item.themeSlug);
   }
   return sources;
@@ -334,6 +335,7 @@ export async function carryPageFiles(
   for (const item of items) {
     for (const layer of item.layers) if (layer.kind === "image") layer.src = moved.get(layer.src) ?? layer.src;
     if (item.background?.file) item.background.file = moved.get(item.background.file) ?? item.background.file;
+    if (item.background?.pair) item.background.pair = moved.get(item.background.pair) ?? item.background.pair;
     if (item.themeSlug) item.themeSlug = moved.get(item.themeSlug) ?? item.themeSlug;
   }
   return { copied: moved.size, missed: sources.size - moved.size };

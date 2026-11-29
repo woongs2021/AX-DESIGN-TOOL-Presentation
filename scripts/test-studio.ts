@@ -815,3 +815,19 @@ console.log("OK: studio preset, size, font, radius, wrap, ink, and code checks")
   assert.match(deck, /Type="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships\/hyperlink" Target="https:\/\/example\.com\/a\?b=1&amp;c=2" TargetMode="External"/);
   console.log("OK: hyperlinks (addresses, stored layers, PowerPoint)");
 }
+
+{
+  // A page background pairs its own picture and video: 이미지·동영상 switch between them.
+  const paired = normalizeStudioState({
+    themeSlug: "x",
+    color: "#000000",
+    background: { id: "slide", mode: "video", file: "pres:page-2/video_2k.mp4", pair: "pres:page-2/image_2k.png" },
+  });
+  assert.deepEqual(paired?.background, { id: "slide", mode: "video", file: "pres:page-2/video_2k.mp4", pair: "pres:page-2/image_2k.png" }, "a video keeps its picture");
+  const same = normalizeStudioState({ themeSlug: "x", color: "#000000", background: { id: "slide", mode: "image", file: "pres:page-2/a.png", pair: "pres:page-2/b.png" } });
+  assert.equal(same?.background?.pair, undefined, "a pair is the other kind of file");
+  const lone = normalizeStudioState({ themeSlug: "x", color: "#000000", background: { id: "slide", mode: "image", pair: "pres:page-2/video_2k.mp4" } });
+  assert.equal(lone?.background?.pair, undefined, "no pair without the background's own file");
+  console.log("OK: background picture and video pair");
+}
+

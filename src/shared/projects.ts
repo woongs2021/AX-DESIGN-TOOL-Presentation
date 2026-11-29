@@ -12,9 +12,23 @@ export type ProjectMeta = {
   title: string;
   /** Page shown on the project card. Null, or a page that is gone, means page 1. */
   thumbnailPageId: string | null;
+  /** This project's own 유형 1·2·3: the pages its type samples show and new typed pages copy. A type left out, or a page that is gone, uses the shared template. */
+  typePages?: ProjectTypePages;
   createdAt: string;
   updatedAt: string;
 };
+
+export type ProjectTypePages = Partial<Record<"1" | "2" | "3", string>>;
+
+function parseTypePages(raw: unknown): ProjectTypePages {
+  const pages: ProjectTypePages = {};
+  if (!raw || typeof raw !== "object") return pages;
+  for (const type of ["1", "2", "3"] as const) {
+    const id = (raw as Record<string, unknown>)[type];
+    if (typeof id === "string" && /^[\w-]+$/.test(id)) pages[type] = id;
+  }
+  return pages;
+}
 
 /** A project as GET /__projects lists it: project.json and its folder, deck.json, and thumbnail.webp's mtime while it is up to date with them. */
 export type ListedProject = ProjectMeta & { deck: unknown; thumbnail: number | null };
@@ -135,17 +149,19 @@ export function parseProjectMeta(raw: unknown, dir: string): ProjectMeta | null 
   const title = cleanTitle(value.title);
   if (!isProjectId(value.id) || !title) return null;
   const createdAt = isoOr(value.createdAt, new Date(0).toISOString());
+  const typePages = parseTypePages(value.typePages);
   return {
     id: value.id,
     dir,
     title,
     thumbnailPageId: typeof value.thumbnailPageId === "string" && value.thumbnailPageId ? value.thumbnailPageId : null,
+    ...(Object.keys(typePages).length ? { typePages } : {}),
     createdAt,
     updatedAt: isoOr(value.updatedAt, createdAt),
   };
 }
 
 /** What project.json holds: the meta without the folder name. */
-export function storedProjectMeta({ id, title, thumbnailPageId, createdAt, updatedAt }: ProjectMeta) {
-  return { id, title, thumbnailPageId, createdAt, updatedAt };
+export function storedProjectMeta({ id, title, thumbnailPageId, typePages, createdAt, updatedAt }: ProjectMeta) {
+  return { id, title, thumbnailPageId, ...(typePages && Object.keys(typePages).length ? { typePages } : {}), createdAt, updatedAt };
 }
