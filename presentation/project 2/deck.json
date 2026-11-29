@@ -207,17 +207,6 @@
             "opacity": 0
           },
           {
-            "id": "layer-mx1eyhaa-oe5sm1",
-            "kind": "image",
-            "src": "pres:page-dd48f37b-f1e4-4448-b358-185082f3aedc/image_2k.png",
-            "x": 0,
-            "y": 0,
-            "width": 3840,
-            "radius": 0,
-            "crop": null,
-            "blend": "normal"
-          },
-          {
             "id": "title",
             "kind": "title",
             "text": "WE ARE IN THE AI ARA",
@@ -252,7 +241,9 @@
         ],
         "background": {
           "id": "slide",
-          "mode": "image"
+          "mode": "video",
+          "file": "pres:page-dd48f37b-f1e4-4448-b358-185082f3aedc/video_2k.mp4",
+          "pair": "pres:page-dd48f37b-f1e4-4448-b358-185082f3aedc/image_2k.png"
         }
       }
     },
