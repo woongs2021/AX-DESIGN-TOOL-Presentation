@@ -62,6 +62,31 @@ export function parseLayerMotion(raw: unknown): { motion?: LayerMotion } {
   return { motion: { preset, values: plain } };
 }
 
+/**
+ * A layer's hyperlink: http(s), mailto, or tel, as a full URL ("example.com" becomes "https://example.com").
+ * Null when it is empty or not a link a click can open.
+ */
+export function normalizeLink(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const text = raw.trim();
+  if (!text || /\s/.test(text)) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`;
+  try {
+    const url = new URL(withScheme);
+    if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) return null;
+    const web = url.protocol === "http:" || url.protocol === "https:";
+    if (web && !url.hostname.includes(".") && url.hostname !== "localhost") return null;
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
+export function parseLayerLink(raw: unknown): { link?: string } {
+  const link = normalizeLink(raw && typeof raw === "object" ? (raw as { link?: unknown }).link : null);
+  return link ? { link } : {};
+}
+
 export type TextLayer = {
   id: string;
   kind: TextKind;
@@ -87,6 +112,8 @@ export type TextLayer = {
   enter?: LayerEnter;
   /** A typography motion played on this text. */
   motion?: LayerMotion;
+  /** Opened by a click on the text in presentation mode and in the exports. */
+  link?: string;
 };
 /** x/y/width describe the cropped part on the card. */
 export type ImageLayer = {
@@ -126,6 +153,8 @@ export type ImageLayer = {
   enter?: LayerEnter;
   /** An image motion played on this picture. */
   motion?: LayerMotion;
+  /** Opened by a click on the picture in presentation mode and in the exports. */
+  link?: string;
 };
 export type StudioLayer = TextLayer | ImageLayer | ShapeLayer | LineLayer | PenLayer;
 export type LayerKind = StudioLayer["kind"];
@@ -634,6 +663,7 @@ function parseLayer(raw: unknown, ink: string, theme: string): StudioLayer | nul
       ...(isMotionSrc(src) ? parseMediaPlay(value) : {}),
       ...parseLayerEnter(value),
       ...(isMotionSrc(src) ? {} : parseLayerMotion(value)),
+      ...parseLayerLink(value),
     };
   }
   if (value.kind !== "title" && value.kind !== "body") return null;
@@ -652,6 +682,7 @@ function parseLayer(raw: unknown, ink: string, theme: string): StudioLayer | nul
     ...textStyle(value, value.kind),
     ...parseLayerEnter(value),
     ...parseLayerMotion(value),
+    ...parseLayerLink(value),
   };
 }
 

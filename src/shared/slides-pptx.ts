@@ -54,6 +54,8 @@ export type SceneItem =
       /** Layers that share this key blur in together. */
       enterGroup?: string;
       motion?: SceneMotion;
+      /** Opened by a click: a link annotation in PDF, a click link in PowerPoint, an anchor in HTML. */
+      link?: string;
     }
   | {
       kind: "shape";
@@ -98,13 +100,17 @@ export type SceneItem =
       w: number;
       h: number;
       png: Uint8Array;
-      /** A video layer. The HTML player plays it in place; PDF and PowerPoint keep png, its first frame. */
+      /** A video layer. The HTML player plays it in place; PDF and PowerPoint keep png, its representative frame. */
       video?: SceneVideo;
+      /** An animated gif layer. The HTML player shows the gif in place; PDF and PowerPoint keep png, its first frame. */
+      gif?: SceneVideo;
       /** Progressive-blur entrance. once plays one pass. loop repeats while the slide stays open. */
       enter?: "once" | "loop";
       /** Layers that share this key blur in together. */
       enterGroup?: string;
       motion?: SceneMotion;
+      /** Opened by a click: a link annotation in PDF, a click link in PowerPoint, an anchor in HTML. */
+      link?: string;
     };
 /** Card pixels. box is what shows; full is the whole frame, larger than box when the layer is cropped. */
 export type SceneVideo = {
@@ -197,9 +203,9 @@ function zip(files: readonly { name: string; data: Uint8Array }[]): Uint8Array {
   return out;
 }
 
-function rels(items: readonly { id: string; type: string; target: string }[]): string {
+function rels(items: readonly { id: string; type: string; target: string; external?: boolean }[]): string {
   return `${XML_HEAD}<Relationships xmlns="${NS_REL}">${items
-    .map((item) => `<Relationship Id="${item.id}" Type="${item.type}" Target="${item.target}"/>`)
+    .map((item) => `<Relationship Id="${item.id}" Type="${item.type}" Target="${escapeXml(item.target)}"${item.external ? ' TargetMode="External"' : ""}/>`)
     .join("")}</Relationships>`;
 }
 
@@ -292,14 +298,20 @@ export function slidesPptx(slides: readonly SlideScene[], title: string): Uint8A
     const n = at + 1;
     const media: { id: string; target: string }[] = [{ id: "rId2", target: `../media/slide${n}-bg.jpeg` }];
     files.push({ name: `ppt/media/slide${n}-bg.jpeg`, data: scene.background });
+    const links: { id: string; target: string }[] = [];
     const picture = (png: Uint8Array): string => {
-      const id = `rId${media.length + 2}`;
+      const id = `rId${media.length + links.length + 2}`;
       const file = `slide${n}-${media.length}.png`;
       media.push({ id, target: `../media/${file}` });
       files.push({ name: `ppt/media/${file}`, data: png });
       return id;
     };
-    const shapes = scene.items.map((item, index) => itemXml(item, index + 2, SLIDE_CX / scene.width, picture)).join("");
+    const link = (url: string): string => {
+      const id = `rId${media.length + links.length + 2}`;
+      links.push({ id, target: url });
+      return id;
+    };
+    const shapes = scene.items.map((item, index) => itemXml(item, index + 2, SLIDE_CX / scene.width, picture, link)).join("");
     const bg = `<p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:srcRect/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>`;
     add(
       `ppt/slides/slide${n}.xml`,
@@ -310,6 +322,7 @@ export function slidesPptx(slides: readonly SlideScene[], title: string): Uint8A
       rels([
         { id: "rId1", type: `${REL}/slideLayout`, target: "../slideLayouts/slideLayout1.xml" },
         ...media.map((item) => ({ id: item.id, type: `${REL}/image`, target: item.target })),
+        ...links.map((item) => ({ id: item.id, type: `${REL}/hyperlink`, target: item.target, external: true })),
       ]),
     );
   });
@@ -328,14 +341,19 @@ function fillXml(fill: SceneFill | null): string {
   return `<a:gradFill rotWithShape="1"><a:gsLst><a:gs pos="0">${colorXml(fill.from)}</a:gs><a:gs pos="100000">${colorXml(fill.to)}</a:gs></a:gsLst><a:lin ang="${angle}" scaled="0"/></a:gradFill>`;
 }
 
-/** scale is EMU per card pixel. picture() stores a PNG and returns its relationship id. */
-function itemXml(item: SceneItem, id: number, scale: number, picture: (png: Uint8Array) => string): string {
+/** scale is EMU per card pixel. picture() stores a PNG and link() a hyperlink; each returns its relationship id. */
+function itemXml(item: SceneItem, id: number, scale: number, picture: (png: Uint8Array) => string, link: (url: string) => string): string {
   const e = (value: number) => Math.round(value * scale);
   const pt100 = (px: number) => Math.max(100, Math.round(((px * scale) / 12700) * 100));
   const name = escapeXml(item.name);
+  // A linked text or picture opens its link on a click in the slide show.
+  const props =
+    (item.kind === "text" || item.kind === "picture") && item.link
+      ? `<p:cNvPr id="${id}" name="${name}"><a:hlinkClick r:id="${link(item.link)}"/></p:cNvPr>`
+      : `<p:cNvPr id="${id}" name="${name}"/>`;
   if (item.kind === "picture") {
     const rel = picture(item.png);
-    return `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="${name}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rel}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${e(item.x)}" y="${e(item.y)}"/><a:ext cx="${Math.max(1, e(item.w))}" cy="${Math.max(1, e(item.h))}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+    return `<p:pic><p:nvPicPr>${props}<p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rel}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${e(item.x)}" y="${e(item.y)}"/><a:ext cx="${Math.max(1, e(item.w))}" cy="${Math.max(1, e(item.h))}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
   }
   if (item.kind === "line") {
     const flip = `${item.x2 < item.x1 ? ' flipH="1"' : ""}${item.y2 < item.y1 ? ' flipV="1"' : ""}`;
@@ -357,7 +375,7 @@ function itemXml(item: SceneItem, id: number, scale: number, picture: (png: Uint
           : `<a:p>${head}<a:endParaRPr lang="ko-KR" sz="${pt100(item.size)}" dirty="0"/></a:p>`;
       })
       .join("");
-    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${e(item.x)}" y="${e(item.y)}"/><a:ext cx="${Math.max(1, e(item.w))}" cy="${Math.max(1, e(item.h))}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paragraphs}</p:txBody></p:sp>`;
+    return `<p:sp><p:nvSpPr>${props}<p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${e(item.x)}" y="${e(item.y)}"/><a:ext cx="${Math.max(1, e(item.w))}" cy="${Math.max(1, e(item.h))}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paragraphs}</p:txBody></p:sp>`;
   }
   const stroke = item.stroke
     ? `<a:ln w="${e(item.stroke.width)}"><a:solidFill>${colorXml(item.stroke.color)}</a:solidFill><a:round/></a:ln>`

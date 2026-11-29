@@ -102,6 +102,7 @@ import {
   type TextAlign,
   type TextKind,
   type TextLayer,
+  normalizeLink,
 } from "../shared/studio.ts";
 import { kit } from "../motions/kit.ts";
 import { findMotionPreset } from "../motions/index.ts";
@@ -236,6 +237,13 @@ function stopLayerMotions(): void {
   layerMotionHost?.remove();
   layerMotionHost = null;
   layerMotionSkip.clear();
+}
+
+/** The link of the linked text or picture under a point of the bound editor (presentation mode), or null. */
+let layerLinkAtNow: ((clientX: number, clientY: number) => string | null) | null = null;
+
+export function layerLinkAt(clientX: number, clientY: number): string | null {
+  return layerLinkAtNow?.(clientX, clientY) ?? null;
 }
 
 /** Before the editor canvas is read as a still (a page thumbnail), the layers under a playing motion are painted again. */
@@ -504,8 +512,9 @@ const imageWaiters = new Map<string, Promise<HTMLImageElement>>();
 const dataUrlCache = new Map<string, Promise<string>>();
 
 /**
- * First frame of a video, stored like a still so a dropped clip can sit at its own pixel size. A video pasted from
- * Motions has a poster beside it (its settled frame), which is used instead: its first frame is often still empty.
+ * A video's still (대표 화면), stored like a picture: what PDF, PPTX, PNG, and thumbnails show, and what sizes a dropped
+ * clip. A video pasted from Motions has a poster beside it (its settled frame); any other video gives the frame in the
+ * middle of the clip, since its first frame is often black or still fading in.
  */
 async function captureVideoPoster(url: string): Promise<HTMLImageElement | null> {
   const cached = imageCache.get(url);
@@ -516,36 +525,39 @@ async function captureVideoPoster(url: string): Promise<HTMLImageElement | null>
     imageCache.set(url, poster);
     return poster;
   }
-  return firstVideoFrame(url);
+  return middleVideoFrame(url);
 }
 
-function firstVideoFrame(url: string): Promise<HTMLImageElement | null> {
+/** The frame in the middle of the clip, or the first one when the clip has no length to seek in (or seeking stalls). */
+function middleVideoFrame(url: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const video = document.createElement("video");
     video.muted = true;
     video.playsInline = true;
     video.preload = "auto";
     let settled = false;
+    let capturing = false;
     const finish = (image: HTMLImageElement | null) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
+      video.onloadedmetadata = null;
       video.onloadeddata = null;
+      video.onseeked = null;
       video.onerror = null;
       video.pause();
       video.removeAttribute("src");
       video.load();
       resolve(image);
     };
-    const timer = window.setTimeout(() => finish(null), 8000);
-    video.onerror = () => finish(null);
-    video.onloadeddata = () => {
+    const capture = () => {
       const width = video.videoWidth;
       const height = video.videoHeight;
-      if (!width || !height) {
-        finish(null);
+      if (capturing || !width || !height) {
+        if (!capturing) finish(null);
         return;
       }
+      capturing = true;
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
@@ -561,7 +573,18 @@ function firstVideoFrame(url: string): Promise<HTMLImageElement | null> {
         finish(image);
       };
       image.onerror = () => finish(null);
-      image.src = canvas.toDataURL("image/jpeg", 0.72);
+      // WebM can carry transparency; keep it.
+      image.src = /\.webm(\?|#|$)/i.test(url) ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", 0.9);
+    };
+    // A stalled seek still gives whatever frame is there.
+    const timer = window.setTimeout(() => (video.readyState >= 2 ? capture() : finish(null)), 12000);
+    video.onerror = () => finish(null);
+    video.onloadedmetadata = () => {
+      const middle = Number.isFinite(video.duration) && video.duration > 0.2 ? video.duration / 2 : 0;
+      if (middle > 0) {
+        video.onseeked = capture;
+        video.currentTime = middle;
+      } else video.onloadeddata = capture;
     };
     video.src = url;
   });
@@ -623,6 +646,8 @@ const localFontUrls = import.meta.glob("../../fonts/*.{woff2,woff,ttf,otf}", {
 
 type FontChoice = { id: string; label: string; stack: string };
 
+const LAYER_LINK_ICON =
+  '<svg class="studio__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
 const LAYER_MOTION_ICON =
   '<svg class="studio__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 13.9 9 19.5 10.9 13.9 12.8 12 18.5 10.1 12.8 4.5 10.9 10.1 9Z"/><path d="M18.5 3.5v3M17 5h3"/></svg>';
 
@@ -990,8 +1015,6 @@ function enterGroupKey(state: StudioState, id: string): string | null {
 
 export async function renderStudioScene(state: StudioState, config: StudioConfig): Promise<SlideScene> {
   const { srcUrl, videoUrl } = studioSources(state, config);
-  const clips = state.layers.filter((layer): layer is ImageLayer => layer.kind === "image" && isVideoSrc(layer.src));
-  await Promise.all(clips.map((layer) => captureVideoPoster(srcUrl(layer.src))));
   const { imageOf, background } = await prepareStill(state, config);
   const width = state.cardWidth;
   const height = state.cardHeight;
@@ -1161,11 +1184,25 @@ export async function renderStudioScene(state: StudioState, config: StudioConfig
     piece.height = bottom - top + 1;
     piece.getContext("2d")?.drawImage(canvas, left, top, piece.width, piece.height, 0, 0, piece.width, piece.height);
     const video = layer.kind === "image" ? videoOf(layer) : null;
-    return { kind: "picture", name: layer.id, x: left, y: top, w: piece.width, h: piece.height, png: await encode(piece, "image/png"), ...(video ? { video } : {}) };
+    const gif = layer.kind === "image" && !video ? gifOf(layer) : null;
+    return {
+      kind: "picture",
+      name: layer.id,
+      x: left,
+      y: top,
+      w: piece.width,
+      h: piece.height,
+      png: await encode(piece, "image/png"),
+      ...(video ? { video } : {}),
+      ...(gif ? { gif } : {}),
+    };
   };
   /** Same clips the editor plays as video: tinted or blurred ones stay still there too. */
-  const videoOf = (layer: ImageLayer): SceneVideo | null => {
-    if (!isVideoSrc(layer.src) || layer.tint || imageBlur(layer) > 0 || layerBlurBottom(layer) > 0) return null;
+  const videoOf = (layer: ImageLayer): SceneVideo | null => (isVideoSrc(layer.src) ? playedMedia(layer) : null);
+  /** An animated gif the editor plays: the HTML shows the gif itself in place. */
+  const gifOf = (layer: ImageLayer): SceneVideo | null => (isMotionSrc(layer.src) && !isVideoSrc(layer.src) ? playedMedia(layer) : null);
+  const playedMedia = (layer: ImageLayer): SceneVideo | null => {
+    if (layer.tint || imageBlur(layer) > 0 || layerBlurBottom(layer) > 0) return null;
     const url = srcUrl(layer.src);
     const poster = imageOf(layer);
     if (!url || !poster) return null;
@@ -1202,8 +1239,11 @@ export async function renderStudioScene(state: StudioState, config: StudioConfig
   for (const layer of state.layers) {
     const item = native(layer);
     if (item === "skip") continue;
-    const placed = item ?? (await cutout(layer));
-    if (!placed) continue;
+    const cut = item ?? (await cutout(layer));
+    if (!cut) continue;
+    // A text or picture with a link stays clickable in the exports.
+    const link = layer.kind === "image" || isTextLayer(layer) ? layer.link : undefined;
+    const placed: SceneItem = link && (cut.kind === "text" || cut.kind === "picture") ? { ...cut, link } : cut;
     const motion = placed.kind === "text" || placed.kind === "picture" ? await sceneMotion(layer) : null;
     if (motion && (placed.kind === "text" || placed.kind === "picture")) {
       // A motion plays in place of the item, so the blur entrance does not.
@@ -1233,19 +1273,29 @@ async function prepareStill(
     return document.fonts.load(`${layer.italic ? "italic " : ""}${layer.weight} ${layer.size}px "${family}"`);
   };
   await Promise.all(state.layers.filter(isTextLayer).map((layer) => loadFace(layer).catch(() => undefined)));
-  await Promise.all(studioImageUrls(state, config).map((url) => loadImage(url).catch(() => null)));
+  // A video layer's still is its representative frame (or a Motions poster); every still (PNG, PDF, PPTX, thumbnails) uses it.
+  const clips = state.layers.filter((layer): layer is ImageLayer => layer.kind === "image" && isVideoSrc(layer.src));
+  await Promise.all([
+    ...clips.map((layer) => captureVideoPoster(srcUrl(layer.src))),
+    ...studioImageUrls(state, config).filter((url) => !clips.some((layer) => srcUrl(layer.src) === url)).map((url) => loadImage(url).catch(() => null)),
+  ]);
   const imageOf = (layer: ImageLayer): HTMLImageElement | null => {
     const image = imageCache.get(srcUrl(layer.src));
     return image?.complete && image.naturalWidth > 0 ? image : null;
   };
+  // A background video from the page folder shows its representative frame; a Conference background has its own still.
+  const pageVideo = state.background?.mode === "video" && state.background.file ? presentationFileUrl(state.background.file, config.project) : null;
+  const frame = pageVideo ? await captureVideoPoster(pageVideo) : null;
   const video = videoUrl ? videoCache.get(videoUrl) : null;
   const stillImage = still ? imageCache.get(still) : undefined;
   const background =
-    video && video.readyState >= 2 && video.videoWidth > 0
-      ? { source: video, width: video.videoWidth, height: video.videoHeight }
+    frame && frame.naturalWidth > 0
+      ? { source: frame, width: frame.naturalWidth, height: frame.naturalHeight }
       : stillImage?.complete && stillImage.naturalWidth > 0
         ? { source: stillImage, width: stillImage.naturalWidth, height: stillImage.naturalHeight }
-        : null;
+        : video && video.readyState >= 2 && video.videoWidth > 0
+          ? { source: video, width: video.videoWidth, height: video.videoHeight }
+          : null;
   return { imageOf, background };
 }
 
@@ -2551,7 +2601,10 @@ export function renderStudio(state: StudioState, config: StudioConfig): string {
                 <div class="studio__pen-handles" id="studio-pen-handles"></div>
                 <div class="studio__select-frame studio__crop-frame" id="studio-crop-frame" hidden></div>
                 <div class="studio__marquee" id="studio-marquee" hidden></div>
-                <button type="button" class="studio__layer-motion-btn" id="studio-layer-motion" hidden></button>
+                <div class="studio__layer-pills" id="studio-layer-pills" hidden>
+                  <button type="button" class="studio__layer-motion-btn" id="studio-layer-motion" hidden></button>
+                  <button type="button" class="studio__layer-link-btn" id="studio-layer-link" hidden></button>
+                </div>
                 ${["nw", "n", "ne", "e", "se", "s", "sw", "w"].map((edge) => `<span class="studio__handle studio__handle--crop" data-crop="${edge}" hidden></span>`).join("")}
                 <textarea class="studio__editor" id="studio-editor" rows="1" spellcheck="false" aria-label="텍스트 편집" hidden></textarea>
               </div>
@@ -2768,6 +2821,8 @@ export function bindStudio(
   const studio = root.querySelector<HTMLElement>(".studio");
   const overlay = root.querySelector<HTMLElement>("#studio-overlay");
   const layerMotionButton = root.querySelector<HTMLButtonElement>("#studio-layer-motion");
+  const layerLinkButton = root.querySelector<HTMLButtonElement>("#studio-layer-link");
+  const layerPills = root.querySelector<HTMLElement>("#studio-layer-pills");
   const cropFrame = root.querySelector<HTMLElement>("#studio-crop-frame");
   const marqueeEl = root.querySelector<HTMLElement>("#studio-marquee");
   const editor = root.querySelector<HTMLTextAreaElement>("#studio-editor");
@@ -5999,7 +6054,7 @@ export function bindStudio(
     "pointerdown",
     (event) => {
       if (!layerMotionHost || document.documentElement.classList.contains("is-presenting")) return;
-      if (event.target instanceof Element && event.target.closest(".studio__layer-motion-btn")) return;
+      if (event.target instanceof Element && event.target.closest(".studio__layer-pills")) return;
       stopLayerMotions();
       paint();
     },
@@ -6010,23 +6065,113 @@ export function bindStudio(
     const layer = onlyId && !isLayerLocked(state, onlyId) ? layerById(onlyId) : undefined;
     return layer && isTextLayer(layer) && layer.text.trim() ? layer : null;
   };
+  /** The one selected text or picture (any picture, video too) a link can go on. */
+  const layerLinkTarget = (): TextLayer | ImageLayer | null => {
+    const [onlyId] = selected.size === 1 ? [...selected] : [];
+    const layer = onlyId ? layerById(onlyId) : undefined;
+    return layer && (layer.kind === "image" || isTextLayer(layer)) ? layer : null;
+  };
+  /** 하이퍼링크: a URL for the selected text or picture, opened by a click on it in presentation mode and the exports. */
+  const openLinkDialog = (layer: TextLayer | ImageLayer) => {
+    const backdrop = document.createElement("div");
+    backdrop.className = "confirm-backdrop";
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    backdrop.innerHTML = `
+      <form class="confirm-dialog studio-link" role="dialog" aria-modal="true" aria-labelledby="studio-link-title" novalidate>
+        <h2 class="studio-link__title" id="studio-link-title">하이퍼링크</h2>
+        <label class="studio-link__label" for="studio-link-url">URL</label>
+        <input class="studio__control" id="studio-link-url" type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://example.com" value="${escapeHtml(layer.link ?? "")}" />
+        <p class="studio-link__hint" id="studio-link-hint">발표 모드와 PDF·PPTX·HTML 내보내기에서 이 ${layer.kind === "image" ? "이미지" : "텍스트"}를 누르면 새 탭에서 열립니다.</p>
+        <div class="confirm-dialog__actions studio-link__actions">
+          ${layer.link ? `<button type="button" class="button button--secondary" data-link="remove">링크 없애기</button>` : ""}
+          <span class="studio-link__spacer"></span>
+          <button type="button" class="button button--secondary" data-link="cancel">취소</button>
+          <button type="submit" class="button" data-link="save">저장</button>
+        </div>
+      </form>`;
+    const form = backdrop.querySelector<HTMLFormElement>("form")!;
+    const input = backdrop.querySelector<HTMLInputElement>("#studio-link-url")!;
+    const hint = backdrop.querySelector<HTMLElement>("#studio-link-hint")!;
+    const close = () => {
+      backdrop.remove();
+      previous?.focus({ preventScroll: true });
+    };
+    const commit = (link: string | null) => {
+      const changed = recordChange(() => {
+        if (link) {
+          if (layer.link === link) return false;
+          layer.link = link;
+          return true;
+        }
+        if (!layer.link) return false;
+        delete layer.link;
+        return true;
+      });
+      close();
+      if (!changed) return;
+      void redraw();
+      showToast(link ? "하이퍼링크를 저장했습니다." : "하이퍼링크를 없앴습니다.");
+    };
+    backdrop.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      }
+    });
+    backdrop.addEventListener("pointerdown", (event) => {
+      if (event.target === backdrop) close();
+    });
+    backdrop.querySelector("[data-link='cancel']")?.addEventListener("click", close);
+    backdrop.querySelector("[data-link='remove']")?.addEventListener("click", () => commit(null));
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!input.value.trim()) {
+        commit(null);
+        return;
+      }
+      const link = normalizeLink(input.value);
+      if (!link) {
+        hint.textContent = "열 수 있는 주소가 아닙니다. https://로 시작하는 웹 주소, mailto:, tel:을 쓸 수 있습니다.";
+        hint.dataset.error = "true";
+        input.focus();
+        return;
+      }
+      commit(link);
+    });
+    document.body.append(backdrop);
+    input.focus();
+    input.select();
+  };
   const layerMotionTarget = (): TextLayer | ImageLayer | null => {
     const image = singleImage();
     return image && !isMotionSrc(image.src) ? image : singleText();
   };
   syncLayerMotionButton = () => {
-    if (!layerMotionButton) return;
-    const target = !editing && !cropping && !state.code.trim() ? layerMotionTarget() : null;
-    const box = target ? hits.find((hit) => hit.id === target.id) : undefined;
-    layerMotionButton.hidden = !target || !box;
-    if (!target || !box) return;
-    const preset = layerMotionPreset(target);
-    const label = target.kind === "image" ? "이미지 모션" : "텍스트 모션";
-    layerMotionButton.innerHTML = `${LAYER_MOTION_ICON}<span>${label}${preset ? ` · ${escapeHtml(preset.name)}` : ""}</span>`;
-    layerMotionButton.title = preset ? `${label}: ${preset.name}. 눌러서 바꾸기` : `${label} 고르기`;
+    if (!layerMotionButton || !layerLinkButton || !layerPills) return;
+    const idle = editing || cropping || state.code.trim();
+    const target = idle ? null : layerMotionTarget();
+    const linked = idle ? null : layerLinkTarget();
+    const anchor = target ?? linked;
+    const box = anchor ? hits.find((hit) => hit.id === anchor.id) : undefined;
+    layerPills.hidden = !anchor || !box;
+    if (!anchor || !box) return;
+    layerMotionButton.hidden = !target;
+    if (target) {
+      const preset = layerMotionPreset(target);
+      const label = target.kind === "image" ? "이미지 모션" : "텍스트 모션";
+      layerMotionButton.innerHTML = `${LAYER_MOTION_ICON}<span>${label}${preset ? ` · ${escapeHtml(preset.name)}` : ""}</span>`;
+      layerMotionButton.title = preset ? `${label}: ${preset.name}. 눌러서 바꾸기` : `${label} 고르기`;
+    }
+    const link = linked?.link;
+    layerLinkButton.hidden = !link;
+    if (link) {
+      layerLinkButton.innerHTML = `${LAYER_LINK_ICON}<span>링크 열기</span>`;
+      layerLinkButton.title = `${link} 새 탭에서 열기`;
+    }
     const above = box.y * viewScale > 48;
-    layerMotionButton.dataset.side = above ? "above" : "below";
-    placeAt(layerMotionButton, box.x, above ? box.y : box.y + box.h);
+    layerPills.dataset.side = above ? "above" : "below";
+    placeAt(layerPills, box.x, above ? box.y : box.y + box.h);
   };
   const openLayerMotionFor = (layer: TextLayer | ImageLayer) => {
     stopLayerMotions();
@@ -6055,7 +6200,24 @@ export function bindStudio(
       },
     });
   };
-  layerMotionButton?.addEventListener("pointerdown", (event) => event.stopPropagation());
+  layerPills?.addEventListener("pointerdown", (event) => event.stopPropagation());
+  layerLinkButton?.addEventListener("click", () => {
+    const link = layerLinkTarget()?.link;
+    if (link) window.open(link, "_blank", "noopener");
+  });
+  /** In presentation mode a click on a linked text or picture opens its link (the topmost linked one under the point). */
+  layerLinkAtNow = (clientX, clientY) => {
+    if (!root.isConnected || state.code.trim()) return null;
+    const point = cardPoint({ clientX, clientY });
+    for (let at = hits.length - 1; at >= 0; at -= 1) {
+      const hit = hits[at]!;
+      if (point.x < hit.x || point.x > hit.x + hit.w || point.y < hit.y || point.y > hit.y + hit.h) continue;
+      const layer = layerById(hit.id);
+      const link = layer && (layer.kind === "image" || isTextLayer(layer)) ? layer.link : undefined;
+      if (link) return link;
+    }
+    return null;
+  };
   layerMotionButton?.addEventListener("click", () => {
     const target = layerMotionTarget();
     if (target) openLayerMotionFor(target);
@@ -7264,6 +7426,7 @@ export function bindStudio(
     { action: "crop", label: "크롭하기" },
     { action: "adjust", label: "수정" },
     { action: "fit", label: "화면에 맞추기" },
+    { action: "link", label: "하이퍼링크" },
     { action: "delete", label: "삭제", hint: IS_MAC ? "⌫" : "Delete" },
   ];
   const menu = document.createElement("div");
@@ -7351,6 +7514,12 @@ export function bindStudio(
         return layer.kind === "image" && Boolean(imageMediaSize(layer));
       });
     }
+    const linkButton = menuButton("link");
+    if (linkButton) {
+      const target = layerLinkTarget();
+      linkButton.hidden = !target;
+      linkButton.textContent = target?.link ? "하이퍼링크 수정" : "하이퍼링크 추가";
+    }
     const remove = menuButton("delete");
     if (remove) {
       const dropBackground = backgroundOn && state.background != null;
@@ -7386,6 +7555,10 @@ export function bindStudio(
       if (layer) startCrop(layer);
     } else if (action === "adjust") openImageAdjust();
     else if (action === "fit") fitSelection();
+    else if (action === "link") {
+      const target = layerLinkTarget();
+      if (target) openLinkDialog(target);
+    }
   });
   menu.addEventListener("keydown", (event) => {
     if (event.key === "Escape" || event.key === "Tab") {

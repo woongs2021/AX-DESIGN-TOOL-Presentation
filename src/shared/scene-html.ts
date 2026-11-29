@@ -95,10 +95,11 @@ function shapeSvg(item: Extract<SceneItem, { kind: "shape" }>, defs: string[], i
 }
 
 /** A video layer in card pixels, inside a stage the player scales to the slide like the entrance text. */
-function videoLayerHtml(video: SceneVideo, id: string, width: number, height: number, mark: string): string {
+/** Where a video or gif plays: its whole frame, cut to the box it shows, with its corners and opacity. */
+function mediaStyle(video: SceneVideo): string {
   const { box, full } = video;
   const inset = [box.y - full.y, full.x + full.w - box.x - box.w, full.y + full.h - box.y - box.h, box.x - full.x].map((side) => `${num(Math.max(0, side))}px`);
-  const style = [
+  return [
     `left:${num(full.x)}px`,
     `top:${num(full.y)}px`,
     `width:${num(full.w)}px`,
@@ -108,8 +109,24 @@ function videoLayerHtml(video: SceneVideo, id: string, width: number, height: nu
   ]
     .filter(Boolean)
     .join(";");
+}
+
+function videoLayerHtml(video: SceneVideo, id: string, width: number, height: number, mark: string): string {
   const loop = video.play === "once" ? "" : " loop";
-  return `<div class="media-stage" data-w="${width}" style="width:${width}px;height:${height}px"><div${mark}><video data-video="${id}"${loop} playsinline preload="auto" style="${style}"></video></div></div>`;
+  return `<div class="media-stage" data-w="${width}" style="width:${width}px;height:${height}px"><div${mark}><video data-video="${id}"${loop} playsinline preload="auto" style="${mediaStyle(video)}"></video></div></div>`;
+}
+
+/** An animated gif layer: the gif itself in place, so it moves in the HTML as it does in the editor. */
+function gifLayerHtml(gif: SceneVideo, source: string, width: number, height: number, mark: string): string {
+  return `<div class="media-stage" data-w="${width}" style="width:${width}px;height:${height}px"><div${mark}><img alt="" src="${source}" style="${mediaStyle(gif)}"></div></div>`;
+}
+
+/** The slide's links: a clickable box over each linked text or picture, above everything else. */
+function linkLayerHtml(links: readonly { x: number; y: number; w: number; h: number; url: string }[], width: number, height: number): string {
+  const anchors = links
+    .map((link) => `<a href="${escapeXml(link.url)}" target="_blank" rel="noopener" aria-label="링크: ${escapeXml(link.url)}" style="left:${num(link.x)}px;top:${num(link.y)}px;width:${num(link.w)}px;height:${num(link.h)}px"></a>`)
+    .join("");
+  return `<div class="link-stage" data-w="${width}" style="width:${width}px;height:${height}px">${anchors}</div>`;
 }
 
 /** A layer's motion: a canvas over the motion's square, in a stage scaled like the video layers'. */
@@ -131,6 +148,9 @@ body { display: grid; place-items: center; font-family: system-ui, sans-serif; }
 .enter-stage { position: absolute; left: 0; top: 0; z-index: 2; transform-origin: top left; pointer-events: none; }
 .media-stage { position: absolute; left: 0; top: 0; transform-origin: top left; pointer-events: none; }
 .slide .media-stage video { position: absolute; inset: auto; object-fit: fill; }
+.slide .media-stage img { position: absolute; display: block; max-width: none; }
+.link-stage { position: absolute; left: 0; top: 0; z-index: 3; transform-origin: top left; pointer-events: none; }
+.link-stage a { position: absolute; display: block; pointer-events: auto; cursor: pointer; }
 .count { position: fixed; right: 16px; bottom: 12px; color: white; opacity: 0; font-size: 13px; transition: opacity 0.3s; pointer-events: none; text-shadow: 0 1px 2px black; }
 body.is-moving .count { opacity: 0.7; }
 body.is-moving { cursor: default; }
@@ -232,7 +252,7 @@ const playBlur = (slide) => {
     });
   });
 };
-window.addEventListener("resize", () => document.querySelectorAll(".enter-stage, .media-stage").forEach(fitStage));
+window.addEventListener("resize", () => document.querySelectorAll(".enter-stage, .media-stage, .link-stage").forEach(fitStage));
 let current = -1;
 const show = (next) => {
   next = Math.max(0, Math.min(slides.length - 1, next));
@@ -247,7 +267,7 @@ const show = (next) => {
   });
   current = next;
   prepare(slides[next]);
-  slides[next].querySelectorAll(".media-stage").forEach(fitStage);
+  slides[next].querySelectorAll(".media-stage, .link-stage").forEach(fitStage);
   slides[next].querySelectorAll("video").forEach((video) => {
     video.currentTime = 0;
     playClip(video);
@@ -276,6 +296,7 @@ document.addEventListener("keydown", (event) => {
 });
 document.addEventListener("click", (event) => {
   if (String(getSelection() ?? "")) return;
+  if (event.target instanceof Element && event.target.closest("a[href]")) return;
   show(event.clientX < innerWidth / 4 ? current - 1 : current + 1);
 });
 let still = 0;
@@ -318,8 +339,10 @@ export async function scenesHtml(scenes: readonly SlideScene[], title: string): 
     /** Bottom to top: SVG runs, with each video layer between the items below and above it. */
     const layers: ({ svg: string[] } | { html: string })[] = [];
     const enterTexts: string[] = [];
+    const links: { x: number; y: number; w: number; h: number; url: string }[] = [];
     const entered = (item: SceneItem) => enterMark(item, "object");
     for (const item of scene.items) {
+      if ((item.kind === "text" || item.kind === "picture") && item.link) links.push({ x: item.x, y: item.y, w: item.w, h: item.h, url: item.link });
       const motion = item.kind === "text" || item.kind === "picture" ? item.motion : undefined;
       const preset = motion ? findMotionPreset(motion.preset) : undefined;
       if (motion && preset) {
@@ -338,6 +361,14 @@ export async function scenesHtml(scenes: readonly SlideScene[], title: string): 
         layers.push({ svg: body });
         body = [];
         layers.push({ html: motionLayerHtml(motion, motions.length - 1, scene.width, scene.height) });
+        continue;
+      }
+      if (item.kind === "picture" && item.gif) {
+        const response = await fetch(item.gif.url);
+        if (!response.ok) throw new Error(`gif ${item.gif.url}`);
+        layers.push({ svg: body });
+        body = [];
+        layers.push({ html: gifLayerHtml(item.gif, dataUrl("image/gif", new Uint8Array(await response.arrayBuffer())), scene.width, scene.height, entered(item)) });
         continue;
       }
       if (item.kind === "picture" && item.video) {
@@ -417,7 +448,8 @@ export async function scenesHtml(scenes: readonly SlideScene[], title: string): 
     const stack = layers
       .map((layer, at) => ("html" in layer ? layer.html : at > 0 && layer.svg.length === 0 ? "" : svg(layer.svg, at === 0)))
       .join("");
-    slides.push(`<section class="slide">${video}${stack}${stage}</section>`);
+    const linkStage = links.length > 0 ? linkLayerHtml(links, scene.width, scene.height) : "";
+    slides.push(`<section class="slide">${video}${stack}${stage}${linkStage}</section>`);
   }
 
   const faces = [...used.values()].map(({ face, gids }) => {

@@ -270,8 +270,16 @@ export async function scenesPdf(scenes: readonly SlideScene[]): Promise<Uint8Arr
       }
     }
     const contents = stream("/Filter /FlateDecode", await deflate(encoder.encode(ops.join("\n"))));
+    // A linked text or picture: a link annotation over its box (page points, origin at the bottom left).
+    const annots = scene.items.flatMap((item) => {
+      if ((item.kind !== "text" && item.kind !== "picture") || !item.link) return [];
+      const rect = [item.x * scale, pageHeight - (item.y + item.h) * scale, (item.x + item.w) * scale, pageHeight - item.y * scale].map(num).join(" ");
+      const uri = item.link.replace(/[\\()]/g, "\\$&");
+      return [object(`<< /Type /Annot /Subtype /Link /Rect [${rect}] /Border [0 0 0] /A << /S /URI /URI (${uri}) >> >>`)];
+    });
+    const links = annots.length ? ` /Annots [${annots.map((id) => `${id} 0 R`).join(" ")}]` : "";
     pageIds.push(
-      object(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${num(pageHeight)}] /Contents ${contents} 0 R /Resources ${resourcesId} 0 R >>`),
+      object(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_WIDTH} ${num(pageHeight)}] /Contents ${contents} 0 R /Resources ${resourcesId} 0 R${links} >>`),
     );
   }
 

@@ -567,9 +567,27 @@
   max-width: none;
 }
 
-.studio__layer-motion-btn {
+/* The pills above the selected text or picture: its motion, and its link */
+.studio__layer-pills {
   position: absolute;
   z-index: 3;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+  transform: translateY(calc(-100% - 10px));
+}
+
+.studio__layer-pills[data-side="below"] {
+  transform: translateY(10px);
+}
+
+.studio__layer-pills[hidden],
+.studio__layer-pills > [hidden] {
+  display: none;
+}
+
+.studio__layer-motion-btn,
+.studio__layer-link-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -584,24 +602,65 @@
   box-shadow: 0 4px 14px color-mix(in srgb, var(--studio-ink-dark) 28%, transparent);
   cursor: pointer;
   pointer-events: auto;
-  transform: translateY(calc(-100% - 10px));
 }
 
-.studio__layer-motion-btn[data-side="below"] {
-  transform: translateY(10px);
+.studio__layer-link-btn {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow:
+    0 4px 14px color-mix(in srgb, var(--studio-ink-dark) 28%, transparent),
+    inset 0 0 0 var(--line-width) var(--line-color);
 }
 
-.studio__layer-motion-btn[hidden] {
-  display: none;
-}
-
-.studio__layer-motion-btn .studio__icon {
+.studio__layer-motion-btn .studio__icon,
+.studio__layer-link-btn .studio__icon {
   width: 15px;
   height: 15px;
 }
 
-html.is-presenting .studio__layer-motion-btn {
+html.is-presenting .studio__layer-pills {
   display: none;
+}
+
+/* 하이퍼링크 dialog */
+.studio-link {
+  display: grid;
+  gap: 10px;
+  width: min(460px, 100%);
+  font-size: 14px;
+}
+
+.studio-link__title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.studio-link__label {
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.studio-link__hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.studio-link__hint[data-error="true"] {
+  color: var(--warning);
+}
+
+.studio-link__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-link__spacer {
+  flex: 1;
 }
 
 /* The popup: presets, the preview on the layer itself, and the controllers */
