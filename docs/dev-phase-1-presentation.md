@@ -60,6 +60,7 @@
 - 효과: 블러·투명도·모서리, 그림자·블렌드·그라데이션·테두리, 이미지 밝기·대비·채도·색조, 레이어 등장(프로그레시브 블러, `presentation/progressive-blur.js`).
 - 디자인 시스템 색 스와치: 클릭 순간 `src/shared/tokens.css`의 현재 모드 값을 읽어 적용한다.
 - 배경: Conference `slide` 배경의 이미지·동영상, 또는 페이지 폴더의 파일.
+- 하이퍼링크: 텍스트·이미지 레이어의 우클릭·길게 누르기 메뉴 **하이퍼링크**. 주소는 `normalizeLink`(`src/shared/studio.ts`)가 http·https·mailto·tel만 받아 고치고(`example.com` → `https://example.com/`) 레이어의 `link`에 저장한다. 발표 모드에서 그 레이어를 누르면 새 탭으로 연다.
 
 ### 페이지 폴더 (localhost)
 
@@ -84,11 +85,13 @@
 | 형식 | 방식 |
 |---|---|
 | PNG (한 장) | 캔버스 렌더링 |
-| PDF (덱) | 벡터 PDF. Fontsource TrueType을 서브셋으로 넣어 한글을 선택·복사할 수 있다. 사진은 JPEG+마스크 |
-| PowerPoint·Keynote | 페이지를 장면(`SlideScene`)으로 그려 편집 가능한 PPTX로 묶는다. Keynote도 같은 PPTX를 연다 |
-| HTML | 슬라이드 SVG·서브셋 폰트·영상(base64)을 한 파일에. 화살표·Space·클릭·F·`#n`으로 넘기고 현재 장의 영상만 재생, 블러 등장 포함 |
+| PDF (덱) | 벡터 PDF. Fontsource TrueType을 서브셋으로 넣어 한글을 선택·복사할 수 있다. 사진은 JPEG+마스크. 영상은 대표 화면 한 장, 하이퍼링크는 링크 주석(`/Annot /Link`) |
+| PowerPoint·Keynote | 페이지를 장면(`SlideScene`)으로 그려 편집 가능한 PPTX로 묶는다. Keynote도 같은 PPTX를 연다. 영상은 대표 화면 한 장, 하이퍼링크는 `a:hlinkClick` |
+| HTML | 슬라이드 SVG·서브셋 폰트·영상(base64)을 한 파일에. 페이지 배경 영상·영상 레이어·움직이는 GIF를 모두 넣는다. 화살표·Space·클릭·F·`#n`으로 넘기고 현재 장의 영상만 재생, 블러 등장 포함. 하이퍼링크는 레이어 자리의 `<a>`(새 탭)로, 누르면 링크만 열고 장은 넘기지 않는다 |
 
 라이브러리 그림처럼 다른 출처의 이미지는 CORS 모드(`crossOrigin = "anonymous"`)로 불러와 내보내기 캔버스가 막히지 않게 한다.
+
+영상의 대표 화면(PNG 한 장·PDF·PPTX)은 Motions 영상이면 그 포스터(`*.poster.png`), 그 밖에는 영상 가운데 프레임이다. 페이지 폴더의 배경 영상도 그 영상의 프레임을 쓴다(2026-11-29. 전에는 영상 레이어가 첫 프레임이었고, 페이지 폴더 배경 영상이 있는 페이지에 Conference 배경이 들어갔다).
 
 ### 그래픽 라이브러리 (ASSETS 탭)
 

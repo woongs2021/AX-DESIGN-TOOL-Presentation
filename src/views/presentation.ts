@@ -12,6 +12,7 @@ import {
   renderStudio,
   renderStudioScene,
   renderStudioStill,
+  layerLinkAt,
   settleLayerMotions,
   studioImagesReady,
   type StudioConfig,
@@ -548,6 +549,8 @@ function showPresent(replay: boolean): void {
     }
   });
   shield.addEventListener("pointermove", (event) => {
+    // A linked text or picture shows that a click opens it.
+    if (!press) shield.style.cursor = layerLinkAt(event.clientX, event.clientY) ? "pointer" : "";
     if (!press || event.pointerId !== press.id || press.moved) return;
     if (Math.hypot(event.clientX - press.x, event.clientY - press.y) < 8) return;
     press.moved = true;
@@ -564,7 +567,14 @@ function showPresent(replay: boolean): void {
       presentStep(dx < 0 ? 1 : -1);
       return;
     }
-    if (Math.hypot(dx, dy) <= 8) presentStep(event.clientX < window.innerWidth / 2 ? -1 : 1);
+    if (Math.hypot(dx, dy) > 8) return;
+    // A tap on a linked text or picture opens its link instead of turning the page.
+    const link = layerLinkAt(event.clientX, event.clientY);
+    if (link) {
+      window.open(link, "_blank", "noopener");
+      return;
+    }
+    presentStep(event.clientX < window.innerWidth / 2 ? -1 : 1);
   });
   shield.addEventListener("pointercancel", endPress);
   shield.addEventListener("contextmenu", (event) => {

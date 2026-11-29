@@ -790,3 +790,28 @@ const fadedPdf = await cardPdf(faded, 1, 1);
 assert.ok(new TextDecoder("latin1").decode(fadedPdf).includes("/SMask 6 0 R"));
 
 console.log("OK: studio preset, size, font, radius, wrap, ink, and code checks");
+
+/* ---------- hyperlinks on text and pictures ---------- */
+{
+  const { normalizeLink, parseLayerLink } = await import("../src/shared/studio.ts");
+  const { slidesPptx } = await import("../src/shared/slides-pptx.ts");
+  assert.equal(normalizeLink("example.com/path?q=1"), "https://example.com/path?q=1", "a bare address becomes https");
+  assert.equal(normalizeLink(" http://example.com "), "http://example.com/");
+  assert.equal(normalizeLink("mailto:hi@example.com"), "mailto:hi@example.com");
+  assert.equal(normalizeLink("tel:+82-10-1234-5678"), "tel:+82-10-1234-5678");
+  assert.equal(normalizeLink("https://한글.kr/경로"), "https://xn--bj0bj06e.kr/%EA%B2%BD%EB%A1%9C", "non-ASCII is encoded");
+  for (const bad of ["", "   ", "javascript:alert(1)", "data:text/html,x", "two words", "notaurl", 42, null]) assert.equal(normalizeLink(bad), null, String(bad));
+  assert.deepEqual(parseLayerLink({ link: "example.com" }), { link: "https://example.com/" });
+  assert.deepEqual(parseLayerLink({ link: "javascript:x" }), {});
+  const png = new Uint8Array([137, 80, 78, 71]);
+  const scene = {
+    width: 3840,
+    height: 2160,
+    background: new Uint8Array([255, 216, 255]),
+    items: [{ kind: "picture" as const, name: "pic", x: 10, y: 20, w: 300, h: 200, png, link: "https://example.com/a?b=1&c=2" }],
+  };
+  const deck = new TextDecoder().decode(slidesPptx([scene], "Links"));
+  assert.match(deck, /<a:hlinkClick r:id="rId3"\/>/, "a linked picture opens its link in the slide show");
+  assert.match(deck, /Type="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships\/hyperlink" Target="https:\/\/example\.com\/a\?b=1&amp;c=2" TargetMode="External"/);
+  console.log("OK: hyperlinks (addresses, stored layers, PowerPoint)");
+}
