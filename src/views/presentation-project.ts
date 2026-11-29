@@ -7,11 +7,12 @@ import {
   PAGE_FILES_EVENT,
   PRESENTATION_PROJECT_ROUTE,
   PRESENTATION_UPLOAD_ROUTE,
+  parsePresentationFile,
   presentationFileSrc,
   presentationFileUrl,
   presentationProjectEnabled,
 } from "../shared/presentation-files.ts";
-import { isPosterName } from "../shared/motions.ts";
+import { isPosterName, posterNameFor, posterUrlFor } from "../shared/motions.ts";
 import type { PresentationDeck, PresentationPage } from "../shared/presentation.ts";
 import { pageAssetKeys, SLIDE_H, SLIDE_W } from "../shared/presentation.ts";
 import {
@@ -20,7 +21,9 @@ import {
   newLayerId,
   type ImageLayer,
   type StudioCrop,
+  type StudioState,
 } from "../shared/studio.ts";
+import { addPageCopyUpload } from "../studio-uploads.ts";
 
 type ListedFile = { name: string; kind: "image" | "video"; placed: boolean };
 type Listing = { pages?: { id?: string; files?: ListedFile[] }[] };
@@ -252,6 +255,88 @@ export async function uploadPageFiles(
   });
   pending = run.then(() => undefined).catch(() => undefined);
   return run;
+}
+
+/** What pasted pages and objects carry: their layers, and a page's background file and fallback picture. */
+export type CarriedContent = Pick<StudioState, "layers"> & Partial<Pick<StudioState, "background" | "themeSlug">>;
+
+async function fetchBlob(url: string): Promise<Blob | null> {
+  try {
+    const response = await fetch(url);
+    return response.ok ? await response.blob() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A page file read into memory, with the poster beside a motion video. */
+export type HeldFile = { blob: Blob; poster: Blob | null };
+
+async function readPageFile(src: string, media: string): Promise<HeldFile | null> {
+  const url = presentationFileUrl(src, media);
+  const blob = url ? await fetchBlob(url) : null;
+  if (!url || !blob) return null;
+  const posterUrl = posterUrlFor(url);
+  return { blob, poster: posterUrl ? await fetchBlob(posterUrl) : null };
+}
+
+/** Writes one file into page `pageId` of project `to` (this browser on the deployed site). Returns the copy's source, or null. */
+async function savePageFile(name: string, file: HeldFile, to: string, pageId: string): Promise<string | null> {
+  if (!presentationProjectEnabled()) return addPageCopyUpload(file.blob, name, file.poster);
+  const [saved] = await uploadPageFiles(to, pageId, [new File([file.blob], name, { type: file.blob.type })]);
+  if (!saved) return null;
+  if (file.poster) await uploadPageFiles(to, pageId, [new File([file.poster], posterNameFor(saved.name), { type: "image/png" })]);
+  return saved.src;
+}
+
+function pageFileSources(items: CarriedContent[]): Set<string> {
+  const sources = new Set<string>();
+  for (const item of items) {
+    for (const layer of item.layers) if (layer.kind === "image" && parsePresentationFile(layer.src)) sources.add(layer.src);
+    if (item.background?.file && parsePresentationFile(item.background.file)) sources.add(item.background.file);
+    if (item.themeSlug && parsePresentationFile(item.themeSlug)) sources.add(item.themeSlug);
+  }
+  return sources;
+}
+
+/** On localhost a removed page's folder is deleted with it, so a cut page's files are read first and travel with the cut. */
+export async function holdPageFiles(items: CarriedContent[], media: string): Promise<Map<string, HeldFile>> {
+  const held = new Map<string, HeldFile>();
+  if (!presentationProjectEnabled()) return held;
+  for (const src of pageFileSources(items)) {
+    const file = await readPageFile(src, media);
+    if (file) held.set(src, file);
+  }
+  return held;
+}
+
+/**
+ * Pasted pages and objects point at page files (pres:) of project `from`, or of a cut page whose folder is gone. This
+ * copies each one into page `pageId` of project `to`, from `held` or else from `from`'s folders, into its folder on
+ * localhost (which must exist) or this browser on the deployed site, and points `items` at the copies. A file that
+ * cannot be copied keeps its old source and counts as missed.
+ */
+export async function carryPageFiles(
+  items: CarriedContent[],
+  from: string,
+  to: string,
+  pageId: string,
+  held?: Map<string, HeldFile>,
+): Promise<{ copied: number; missed: number }> {
+  const sources = pageFileSources(items);
+  const moved = new Map<string, string>();
+  for (const src of sources) {
+    const name = parsePresentationFile(src)?.name;
+    const file = held?.get(src) ?? (await readPageFile(src, from));
+    const next = name && file ? await savePageFile(name, file, to, pageId) : null;
+    if (next) moved.set(src, next);
+  }
+  for (const item of items) {
+    for (const layer of item.layers) if (layer.kind === "image") layer.src = moved.get(layer.src) ?? layer.src;
+    if (item.background?.file) item.background.file = moved.get(item.background.file) ?? item.background.file;
+    if (item.themeSlug) item.themeSlug = moved.get(item.themeSlug) ?? item.themeSlug;
+  }
+  return { copied: moved.size, missed: sources.size - moved.size };
 }
 
 /** Creates, renames, and deletes the project's page folders so they match its deck. Localhost only. */

@@ -271,12 +271,15 @@ export const kit = {
     const loop = values.loop !== false;
     if (preset.timing === "cycle") {
       const period = Math.max(0.2, preset.duration(input, this));
-      return { timing: "cycle", intro: 0, hold: 0, outro: 0, period, speed, loop, total: Math.min(20, period / speed) };
+      return { timing: "cycle", intro: 0, hold: 0, outro: 0, reverse: false, period, speed, loop, total: Math.min(20, period / speed) };
     }
     const intro = Math.max(0.1, preset.duration(input, this));
-    const outro = loop && preset.outro ? Math.max(0, preset.outro(input, this)) : 0;
+    const own = loop && preset.outro ? Math.max(0, preset.outro(input, this)) : 0;
+    // A loop comes back to its first frame: through the preset's own exit, or the intro played backwards.
+    const reverse = loop && own === 0;
+    const outro = reverse ? intro : own;
     const hold = Math.max(0, this.num(values, "hold", 1.5));
-    return { timing: "intro", intro, hold, outro, period: intro + outro, speed, loop, total: Math.min(20, intro / speed + hold + outro / speed) };
+    return { timing: "intro", intro, hold, outro, reverse, period: intro + outro, speed, loop, total: Math.min(20, intro / speed + hold + outro / speed) };
   },
 
   /** Timeline seconds (held during 유지) and the running clock at real second `realT`. */
@@ -286,7 +289,9 @@ export const kit = {
     const intro = tl.intro / tl.speed;
     if (realT <= intro) return { t: realT * tl.speed, clock };
     if (realT <= intro + tl.hold) return { t: tl.intro, clock };
-    return { t: Math.min(tl.intro + tl.outro, tl.intro + (realT - intro - tl.hold) * tl.speed), clock };
+    const out = (realT - intro - tl.hold) * tl.speed;
+    if (tl.reverse) return { t: Math.max(0, tl.intro - out), clock };
+    return { t: Math.min(tl.intro + tl.outro, tl.intro + out), clock };
   },
 
   /** Real second of the list thumbnail. */

@@ -402,7 +402,8 @@ const maskWipe: MotionPreset = {
   ],
   defaults: { imageSize: 80, ratio: "1:1" },
   slots: "count",
-  duration: (input, kit) => input.count * (kit.num(input.values, "open", 1.1) + 1.4),
+  // One picture opens and closes again (two steps), so the loop comes back to empty.
+  duration: (input, kit) => (input.count === 1 ? 2 : input.count) * (kit.num(input.values, "open", 1.1) + 1.4),
   draw: (ctx, frame, kit) => {
     const n = frame.images.length;
     if (!n) return;
@@ -411,7 +412,8 @@ const maskWipe: MotionPreset = {
     const open = kit.num(v, "open", 1.1);
     const step = open + 1.4;
     const s = Math.floor(frame.t / step);
-    const e = kit.ease("inOut3", (frame.t - s * step - 1.4) / open);
+    const opened = kit.ease("inOut3", (frame.t - s * step - 1.4) / open);
+    const e = n === 1 && s % 2 === 1 ? 1 - opened : opened;
     const W = w * frame.scale;
     const H = h * frame.scale;
     const radius = kit.num(v, "radius", 24) * frame.scale;
