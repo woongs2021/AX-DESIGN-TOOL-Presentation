@@ -102,7 +102,7 @@ export type SceneItem =
       png: Uint8Array;
       /** A video layer. The HTML player plays it in place; PDF and PowerPoint keep png, its representative frame. */
       video?: SceneVideo;
-      /** An animated gif layer. The HTML player shows the gif in place; PDF and PowerPoint keep png, its first frame. */
+      /** An animated gif layer. The HTML player shows the gif in place; PDF and PowerPoint keep png, its representative (middle) frame. */
       gif?: SceneVideo;
       /** Progressive-blur entrance. once plays one pass. loop repeats while the slide stays open. */
       enter?: "once" | "loop";

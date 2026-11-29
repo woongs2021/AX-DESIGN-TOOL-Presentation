@@ -26,6 +26,7 @@ import { scenesPdf } from "../shared/scene-pdf.ts";
 import { slidesPptx, type SlideScene } from "../shared/slides-pptx.ts";
 import type { ProjectTypePages } from "../shared/projects.ts";
 import { showToast } from "../feedback.ts";
+import { isMotionSrc } from "../shared/studio.ts";
 import {
   createBlankPage,
   createTypedPage,
@@ -75,6 +76,8 @@ let stopRailTogglePlace: (() => void) | null = null;
 let railScroll = { top: 0, left: 0 };
 let thumbMirror = 0;
 let thumbJob = 0;
+/** The selected video or gif page's rail picture, with the page state it was drawn from. */
+let mediaStill: { page: PresentationPage; key: string; url: string } | null = null;
 let ignorePageClick = false;
 let renameAt: number | null = null;
 let pickedType: PresentationType = 1;
@@ -750,6 +753,11 @@ export function bindPresentation(
   const deckRoot = root.querySelector<HTMLElement>(".deck");
   const config = presentationStudioConfig(index, historyKey(project, page.id), page.id, project.media);
   const remember = () => {
+    if (pageHasMedia(page)) {
+      // A stale or missing still is painted again once the page is no longer selected.
+      page.thumb = mediaStill?.page === page && mediaStill.key === JSON.stringify(page.state) ? mediaStill.url : "";
+      return;
+    }
     const canvas = document.querySelector<HTMLCanvasElement>("#studio-canvas");
     if (!canvas || canvas.width !== page.state.cardWidth || canvas.height !== page.state.cardHeight) return;
     if (!studioImagesReady(page.state, config)) return;
@@ -891,7 +899,7 @@ export function bindPresentation(
     showPresent(true);
   });
   if (presenting) showPresent(false);
-  startThumbMirror();
+  startThumbMirror(pageHasMedia(page) ? { page, config } : null);
   paintMissingThumbs(root, deck, index, project);
   paintTypeThumbs(root, index, deck, project);
   bindRailScroll(root);
@@ -1833,8 +1841,20 @@ function appTone(): PresentationTone {
   return document.documentElement.dataset.mode === "light" ? "light" : "dark";
 }
 
-function startThumbMirror(): void {
+/**
+ * A page with a video or gif. The editor plays those over its canvas, so its rail picture is its still: the
+ * representative frames PDF, PPTX, and PNG use.
+ */
+function pageHasMedia(page: PresentationPage): boolean {
+  return page.state.background?.mode === "video" || page.state.layers.some((layer) => layer.kind === "image" && isMotionSrc(layer.src));
+}
+
+function startThumbMirror(media: { page: PresentationPage; config: StudioConfig } | null): void {
   const mirror = ++thumbMirror;
+  if (media) {
+    void mirrorMediaStill(mirror, media.page, media.config);
+    return;
+  }
   const tick = () => {
     if (mirror !== thumbMirror) return;
     const live = document.querySelector<HTMLCanvasElement>(".deck__thumb-live");
@@ -1862,6 +1882,33 @@ function startThumbMirror(): void {
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
+}
+
+/** The selected video or gif page's rail picture: its still, drawn again at most twice a second after an edit. */
+async function mirrorMediaStill(mirror: number, page: PresentationPage, config: StudioConfig): Promise<void> {
+  let drawn = "";
+  while (mirror === thumbMirror) {
+    const live = document.querySelector<HTMLCanvasElement>(".deck__thumb-live");
+    if (!live?.isConnected) return;
+    const key = JSON.stringify(page.state);
+    if (key !== drawn) {
+      const url = await renderStudioStill(page.state, config).catch(() => "");
+      const image = new Image();
+      if (url) {
+        image.src = url;
+        await image.decode().catch(() => undefined);
+      }
+      if (mirror !== thumbMirror) return;
+      if (image.naturalWidth > 0) {
+        drawn = key;
+        mediaStill = { page, key, url };
+        live.width = image.naturalWidth;
+        live.height = image.naturalHeight;
+        live.getContext("2d")?.drawImage(image, 0, 0);
+      }
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 500));
+  }
 }
 
 function paintMissingThumbs(root: HTMLElement, deck: PresentationDeck, index: ConferenceIndex, project: DeckProject): void {

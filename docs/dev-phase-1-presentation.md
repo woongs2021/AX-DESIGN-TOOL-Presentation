@@ -89,13 +89,15 @@
 | 형식 | 방식 |
 |---|---|
 | PNG (한 장) | 캔버스 렌더링 |
-| PDF (덱) | 벡터 PDF. Fontsource TrueType을 서브셋으로 넣어 한글을 선택·복사할 수 있다. 사진은 JPEG+마스크. 영상은 대표 화면 한 장, 하이퍼링크는 링크 주석(`/Annot /Link`) |
-| PowerPoint·Keynote | 페이지를 장면(`SlideScene`)으로 그려 편집 가능한 PPTX로 묶는다. Keynote도 같은 PPTX를 연다. 영상은 대표 화면 한 장, 하이퍼링크는 `a:hlinkClick` |
+| PDF (덱) | 벡터 PDF. Fontsource TrueType을 서브셋으로 넣어 한글을 선택·복사할 수 있다. 사진은 JPEG+마스크. 영상·GIF는 대표 화면 한 장, 하이퍼링크는 링크 주석(`/Annot /Link`) |
+| PowerPoint·Keynote | 페이지를 장면(`SlideScene`)으로 그려 편집 가능한 PPTX로 묶는다. Keynote도 같은 PPTX를 연다. 영상·GIF는 대표 화면 한 장, 하이퍼링크는 `a:hlinkClick` |
 | HTML | 슬라이드 SVG·서브셋 폰트·영상(base64)을 한 파일에. 페이지 배경 영상·영상 레이어·움직이는 GIF를 모두 넣는다. 화살표·Space·클릭·F·`#n`으로 넘기고 현재 장의 영상만 재생, 블러 등장 포함. 하이퍼링크는 레이어 자리의 `<a>`(새 탭)로, 누르면 링크만 열고 장은 넘기지 않는다 |
 
 라이브러리 그림처럼 다른 출처의 이미지는 CORS 모드(`crossOrigin = "anonymous"`)로 불러와 내보내기 캔버스가 막히지 않게 한다.
 
 영상의 대표 화면(PNG 한 장·PDF·PPTX)은 Motions 영상이면 그 포스터(`*.poster.png`), 그 밖에는 영상 가운데 프레임이다. 페이지 폴더의 배경 영상도 그 영상의 프레임을 쓴다(2026-11-29. 전에는 영상 레이어가 첫 프레임이었고, 페이지 폴더 배경 영상이 있는 페이지에 Conference 배경이 들어갔다).
+
+움직이는 GIF의 대표 화면도 가운데 프레임이다(`captureGifStill`, `ImageDecoder`로 그 한 프레임만 푼다. 없으면 첫 프레임). 대표 화면은 `prepareStill`이 만들고 덱 PDF·PPTX, 한 장 PNG·PDF, Figma 보내기, 레일·유형 샘플·프로젝트 카드 썸네일이 모두 이것을 쓴다. 편집기는 영상·GIF를 캔버스 위 재생기로 그려 캔버스에서 빼므로, 영상·GIF가 있는 페이지(`pageHasMedia`)는 레일 썸네일을 편집기 캔버스가 아닌 이 스틸로 그린다. 선택한 페이지는 편집 뒤 0.5초 안에 다시 그린다(`mirrorMediaStill`). 스틸과 내보내기는 등장 효과가 재생 중인 레이어도 끝난 모습으로 그린다(`drawCard`의 `settled`). 전에는 영상·GIF 페이지의 레일 썸네일이 까맣게 비었고, 등장 효과가 반복되는 레이어는 그 페이지를 연 채 내보내면 빠졌다(2026-11-29). 절차는 `.claude/skills/media-page-stills/SKILL.md`.
 
 ### 그래픽 라이브러리 (ASSETS 탭)
 

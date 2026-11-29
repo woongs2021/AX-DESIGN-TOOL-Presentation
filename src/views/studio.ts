@@ -402,6 +402,7 @@ type GifImage = CanvasImageSource & {
 };
 type GifDecoder = {
   tracks: { ready: Promise<void>; selectedTrack: { frameCount: number } | null };
+  completed?: Promise<void>;
   decode(options: { frameIndex: number }): Promise<{ image: GifImage }>;
   close?: () => void;
 };
@@ -539,6 +540,56 @@ async function captureVideoPoster(url: string): Promise<HTMLImageElement | null>
     return poster;
   }
   return middleVideoFrame(url);
+}
+
+const gifStills = new Map<string, Promise<HTMLImageElement | null>>();
+
+/**
+ * A gif's still (대표 화면), as a video's: its middle frame, kept as its picture in imageCache, so PDF, PPTX, PNG, and
+ * thumbnails show it. Without ImageDecoder it is the first frame.
+ */
+function captureGifStill(url: string): Promise<HTMLImageElement | null> {
+  let pending = gifStills.get(url);
+  if (!pending) {
+    pending = middleGifFrame(url)
+      .catch(() => null)
+      .then((image) => {
+        if (!image) return loadImage(url).catch(() => null);
+        imageCache.set(url, image);
+        return image;
+      });
+    gifStills.set(url, pending);
+  }
+  return pending;
+}
+
+/** Decodes only the middle frame, whole (ImageDecoder composes the frames before it). */
+async function middleGifFrame(url: string): Promise<HTMLImageElement | null> {
+  const Decoder = (globalThis as unknown as { ImageDecoder?: new (init: { data: BufferSource; type: string }) => GifDecoder }).ImageDecoder;
+  if (!Decoder) return null;
+  const response = await fetch(url);
+  if (!response.ok) return null;
+  const decoder = new Decoder({ data: await response.arrayBuffer(), type: "image/gif" });
+  try {
+    await decoder.tracks.ready;
+    await decoder.completed;
+    const count = decoder.tracks.selectedTrack?.frameCount ?? 0;
+    const { image } = await decoder.decode({ frameIndex: Math.floor(count / 2) });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, image.displayWidth || image.codedWidth || 1);
+    canvas.height = Math.max(1, image.displayHeight || image.codedHeight || 1);
+    canvas.getContext("2d")?.drawImage(image, 0, 0);
+    image.close?.();
+    return await new Promise((resolve) => {
+      const still = new Image();
+      still.onload = () => resolve(still);
+      still.onerror = () => resolve(null);
+      // A gif can have transparent pixels; keep them.
+      still.src = canvas.toDataURL("image/png");
+    });
+  } finally {
+    decoder.close?.();
+  }
 }
 
 /** The frame in the middle of the clip, or the first one when the clip has no length to seek in (or seeking stalls). */
@@ -922,13 +973,14 @@ function drawCard(
   background: BackgroundPaint | null = null,
   scale = 1,
   skip?: ReadonlySet<string>,
+  settled = false,
 ): HitBox[] {
   const ctx = canvas.getContext("2d");
   if (!ctx) return [];
   canvas.width = Math.max(1, Math.round(state.cardWidth * scale));
   canvas.height = Math.max(1, Math.round(state.cardHeight * scale));
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  return paintCard(ctx, state, imageOf, hiddenId, background, skip);
+  return paintCard(ctx, state, imageOf, hiddenId, background, skip, settled);
 }
 
 /** Graphic-library captures shared with Conference and Presentation. */
@@ -1176,7 +1228,7 @@ export async function renderStudioScene(state: StudioState, config: StudioConfig
     return null;
   };
   const cutout = async (layer: StudioLayer): Promise<SceneItem | null> => {
-    drawCard(canvas, { ...state, color: "transparent", layers: [layer] }, imageOf, undefined, null, 1);
+    drawCard(canvas, { ...state, color: "transparent", layers: [layer] }, imageOf, undefined, null, 1, undefined, true);
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return null;
     const pixels = ctx.getImageData(0, 0, width, height).data;
@@ -1289,11 +1341,14 @@ async function prepareStill(
     return document.fonts.load(`${layer.italic ? "italic " : ""}${layer.weight} ${layer.size}px "${family}"`);
   };
   await Promise.all(state.layers.filter(isTextLayer).map((layer) => loadFace(layer).catch(() => undefined)));
-  // A video layer's still is its representative frame (or a Motions poster); every still (PNG, PDF, PPTX, thumbnails) uses it.
+  // A video or gif layer's still is its representative frame (a Motions poster, or the middle frame); every still (PNG, PDF, PPTX, thumbnails) uses it.
   const clips = state.layers.filter((layer): layer is ImageLayer => layer.kind === "image" && isVideoSrc(layer.src));
+  const gifs = state.layers.filter((layer): layer is ImageLayer => layer.kind === "image" && isMotionSrc(layer.src) && !isVideoSrc(layer.src));
+  const media = new Set([...clips, ...gifs].map((layer) => srcUrl(layer.src)));
   await Promise.all([
     ...clips.map((layer) => captureVideoPoster(srcUrl(layer.src))),
-    ...studioImageUrls(state, config).filter((url) => !clips.some((layer) => srcUrl(layer.src) === url)).map((url) => loadImage(url).catch(() => null)),
+    ...gifs.map((layer) => captureGifStill(srcUrl(layer.src))),
+    ...studioImageUrls(state, config).filter((url) => !media.has(url)).map((url) => loadImage(url).catch(() => null)),
   ]);
   const imageOf = (layer: ImageLayer): HTMLImageElement | null => {
     const image = imageCache.get(srcUrl(layer.src));
@@ -1320,7 +1375,7 @@ async function paintStill(state: StudioState, config: StudioConfig, maxEdge: num
   const edge = Math.max(state.cardWidth, state.cardHeight);
   const scale = edge > maxEdge ? maxEdge / edge : 1;
   const canvas = document.createElement("canvas");
-  drawCard(canvas, state, imageOf, undefined, background, scale);
+  drawCard(canvas, state, imageOf, undefined, background, scale, undefined, true);
   return canvas;
 }
 
@@ -1332,6 +1387,8 @@ function paintCard(
   hiddenId: string | undefined,
   background: BackgroundPaint | null,
   skip?: ReadonlySet<string>,
+  /** A still or export: layers still in the editor's entrance are painted as they end up. */
+  settled = false,
 ): HitBox[] {
   const width = state.cardWidth;
   const height = state.cardHeight;
@@ -1348,7 +1405,7 @@ function paintCard(
   }
 
   const hits: HitBox[] = [];
-  const visible = (id: string) => id !== hiddenId && !enterSkip.has(id) && !skip?.has(id);
+  const visible = (id: string) => id !== hiddenId && (settled || !enterSkip.has(id)) && !skip?.has(id);
   const maxText = Math.max(1, width - FONT_SIDE_MARGIN * 2);
   ctx.textBaseline = "top";
   const extras = extraFonts();
@@ -4754,11 +4811,6 @@ export function bindStudio(
   };
   const exportName = (suffix: string) =>
     `ax-conference-${state.cardWidth}x${state.cardHeight}-${state.background?.id ?? "card"}${suffix}`;
-  const exportBackground = async (): Promise<BackgroundPaint | null> => {
-    const url = backgroundStill();
-    if (url) await loadImage(url).catch(() => null);
-    return stillPaint();
-  };
 
   const avcCodec = (width: number, height: number) =>
     Math.ceil(width / 16) * Math.ceil(height / 16) <= 36864 ? "avc1.640033" : "avc1.64003C";
@@ -4962,7 +5014,9 @@ export function bindStudio(
   const renderedCard = async (): Promise<HTMLCanvasElement> => {
     const offscreen = document.createElement("canvas");
     if (config.conference && !state.code.trim()) {
-      drawCard(offscreen, state, imageOf, undefined, await exportBackground());
+      // The same still the deck exports and the page rail use: representative frames for videos and gifs.
+      const still = await prepareStill(state, config);
+      drawCard(offscreen, state, still.imageOf, undefined, still.background, 1, undefined, true);
       return offscreen;
     }
     if (!state.code.trim()) {
