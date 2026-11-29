@@ -1,0 +1,332 @@
+{
+  "version": 3,
+  "selected": 0,
+  "pages": [
+    {
+      "id": "page-19c3ecee-511b-4b60-aafe-ec729606b884",
+      "type": 2,
+      "tone": "dark",
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "image",
+            "kind": "image",
+            "src": "",
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal",
+            "opacity": 0
+          },
+          {
+            "id": "ground",
+            "kind": "shape",
+            "shape": "rect",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "height": 2160,
+            "radius": 0,
+            "color": "#010102",
+            "shadow": {
+              "size": 0,
+              "blur": 0,
+              "distance": 0,
+              "opacity": 55
+            },
+            "stroke": {
+              "width": 0,
+              "opacity": 100,
+              "color": "#010102",
+              "gradient": null
+            },
+            "blend": "normal",
+            "blurFrom": 0,
+            "blurTo": 0,
+            "gradient": {
+              "angle": 120,
+              "from": "#010102",
+              "to": "#16427c"
+            },
+            "inner": 0.38,
+            "nodes": null
+          },
+          {
+            "id": "layer-mx1enuj1-wyhn7o",
+            "kind": "image",
+            "src": "pres:page-19c3ecee-511b-4b60-aafe-ec729606b884/u8136725591_Graphite_Moir_Veil_monochrome_crescent_void__smok_f9e16415-c64d-4b1d-bf94-49e7db9a4e15_0.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.002415458937198074,
+              "y": 0,
+              "w": 0.9951690821256038,
+              "h": 1
+            },
+            "blend": "normal"
+          },
+          {
+            "id": "body",
+            "kind": "body",
+            "text": "From Generative AI to Agentic AI and AX:\nExpanding the Branding and Package Design Process",
+            "x": 112,
+            "y": 322,
+            "size": 104,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "footer-1",
+            "kind": "body",
+            "text": "Speech",
+            "x": 126,
+            "y": 2020,
+            "size": 36,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "footer-2",
+            "kind": "body",
+            "text": "AI Design",
+            "x": 1270,
+            "y": 2020,
+            "size": 36,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "footer-3",
+            "kind": "body",
+            "text": "AX Design",
+            "x": 2472,
+            "y": 2020,
+            "size": 36,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "footer-4",
+            "kind": "body",
+            "text": "2026",
+            "x": 3635,
+            "y": 2020,
+            "size": 36,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 700,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "title",
+            "kind": "title",
+            "text": "생성형 AI에서 에이전틱 AI, 그리고 AX까지: 브랜드-패키지 디자인 프로세스의 확장",
+            "x": 114.5,
+            "y": 138,
+            "size": 112,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 300,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-dd48f37b-f1e4-4448-b358-185082f3aedc",
+      "type": 1,
+      "tone": null,
+      "role": "divider",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "image",
+            "kind": "image",
+            "src": "",
+            "x": 0,
+            "y": 0,
+            "width": 100,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal",
+            "opacity": 0
+          },
+          {
+            "id": "layer-mx1eyhaa-oe5sm1",
+            "kind": "image",
+            "src": "pres:page-dd48f37b-f1e4-4448-b358-185082f3aedc/image_2k.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          },
+          {
+            "id": "title",
+            "kind": "title",
+            "text": "WE ARE IN THE AI ARA",
+            "x": 766.5,
+            "y": 972,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "center"
+          },
+          {
+            "id": "body",
+            "kind": "body",
+            "text": "",
+            "x": 0,
+            "y": 0,
+            "size": 32,
+            "fontId": "pretendard",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          }
+        ],
+        "background": {
+          "id": "slide",
+          "mode": "image"
+        }
+      }
+    },
+    {
+      "id": "page-9de298ae-427a-4f85-8239-f522e62710b9",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": []
+      }
+    },
+    {
+      "id": "page-7472dbc4-c948-4681-bda1-04419ffb335b",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": []
+      }
+    },
+    {
+      "id": "page-32d72aa5-5dad-4045-bebc-62d37883729f",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": []
+      }
+    },
+    {
+      "id": "page-61f5534d-a1ce-400e-b9ed-a2ce31abc221",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": []
+      }
+    }
+  ]
+}
