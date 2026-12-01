@@ -833,7 +833,7 @@
         "cardWidth": 3840,
         "cardHeight": 2160,
         "themeSlug": "",
-        "color": "#010102",
+        "color": "#02080b",
         "radius": 0,
         "code": "",
         "panel": "design",
@@ -1703,23 +1703,23 @@
         "controlsWidth": 360,
         "layers": [
           {
-            "id": "layer-mx1s5lkg-dodizr",
-            "kind": "image",
-            "src": "pres:page-d79d4cd2-bdd5-4b7e-a55b-a12bebce6c03/loop_900px.gif",
-            "x": 606.5,
-            "y": 635,
-            "width": 2627,
-            "radius": 12,
-            "crop": null,
-            "blend": "normal"
-          },
-          {
             "id": "layer-mx1s7ehg-h50oxv",
             "kind": "image",
             "src": "pres:page-d79d4cd2-bdd5-4b7e-a55b-a12bebce6c03/image-2.png",
             "x": 119.5,
             "y": 104.5,
             "width": 3280,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          },
+          {
+            "id": "layer-mx4qxzr9-ay29py",
+            "kind": "image",
+            "src": "pres:page-d79d4cd2-bdd5-4b7e-a55b-a12bebce6c03/3_loop_hq_1468px.gif",
+            "x": 640,
+            "y": 651,
+            "width": 2572,
             "radius": 12,
             "crop": null,
             "blend": "normal"
