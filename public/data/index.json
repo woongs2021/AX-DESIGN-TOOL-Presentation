@@ -3,6 +3,222 @@
     {
       "appVersion": null,
       "asset": {
+        "bytes": 230794,
+        "durationSec": null,
+        "format": "jpeg",
+        "frameCount": null,
+        "hash": "26b4fdb8414c80a5fd6ea73c619bce00f1ed25550937715770fdef36367f7487",
+        "height": 1024,
+        "kind": "still",
+        "originalName": "capture.jpg",
+        "path": "assets/captures/fuchsia-flower-bloom/capture.jpg",
+        "posterPath": null,
+        "thumbPath": "assets/captures/fuchsia-flower-bloom/capture.thumb.webp",
+        "width": 1024
+      },
+      "body": "\n## Layout\n\n오른쪽에 크게 크롭한 작약이 화면 밖까지 이어지고, 왼쪽은 딥 틸 바탕이 비어 있다. 흰 꽃잎 하나가 왼쪽 아래로 뻗는다.\n\n## Color\n\n푸시아, 핑크, 주황 꽃술, 딥 틸, 흰색. 필름 인화 같은 입자가 있다.\n\n## Graphic asset\n\n꽃 하나를 크게 잘라 쓰는 사진 콜라주 그래픽이다.\n\n## Typography\n\n글자가 없다. 위계는 형태 크기와 색의 대비로만 생긴다.\n\n## Interaction\n\n정지 이미지라 호버·전환·클릭 피드백은 보이지 않는다.\n",
+      "capturedAt": "2026-11-29",
+      "copyTone": "restrained",
+      "insight": "크게 잘린 푸시아 작약이 딥 틸 바탕의 절반을 덮는다.",
+      "platform": "web",
+      "screenType": "gallery",
+      "service": "Hermes studies",
+      "slug": "fuchsia-flower-bloom",
+      "sourceUrl": "https://woongs2021.github.io/Hermes-project-webapp/assets/dna-archive/midjourney/2026-11-29/71_fuchsia_flower_bloom_manual_midjourney.jpg",
+      "tags": [
+        "color",
+        "gallery"
+      ],
+      "title": "푸시아 꽃 — 딥 틸 위의 작약",
+      "tone": "editorial",
+      "uiPatterns": [
+        "card-grid"
+      ],
+      "visibility": "public"
+    },
+    {
+      "appVersion": null,
+      "asset": {
+        "bytes": 259101,
+        "durationSec": null,
+        "format": "jpeg",
+        "frameCount": null,
+        "hash": "bdac632fb57720a273ac483b0a7a7dad655a82df8784f70ce8edfffb18ccb7af",
+        "height": 1024,
+        "kind": "still",
+        "originalName": "capture.jpg",
+        "path": "assets/captures/inked-color-blocks/capture.jpg",
+        "posterPath": null,
+        "thumbPath": "assets/captures/inked-color-blocks/capture.thumb.webp",
+        "width": 1024
+      },
+      "body": "\n## Layout\n\n크림 바탕 위에 가장자리가 거친 세로 블록이 벽돌처럼 엇갈려 놓인다. 바깥 블록은 화면 밖으로 잘리고, 블록 사이 틈은 고르다.\n\n## Color\n\n코랄, 딥 틸, 세이지, 차콜, 크림. 스탬프 잉크처럼 얼룩진 결이다.\n\n## Graphic asset\n\n이어 붙여 깔 수 있는 반복 패턴 원판이다.\n\n## Typography\n\n글자가 없다. 위계는 형태 크기와 색의 대비로만 생긴다.\n\n## Interaction\n\n정지 이미지라 호버·전환·클릭 피드백은 보이지 않는다.\n",
+      "capturedAt": "2026-11-29",
+      "copyTone": "restrained",
+      "insight": "크기가 다른 잉크 블록이 일정한 틈을 두고 엇갈려 쌓인다.",
+      "platform": "web",
+      "screenType": "gallery",
+      "service": "Hermes studies",
+      "slug": "inked-color-blocks",
+      "sourceUrl": "https://woongs2021.github.io/Hermes-project-webapp/assets/dna-archive/midjourney/2026-11-29/67_inked_color_blocks_manual_midjourney.jpg",
+      "tags": [
+        "color",
+        "gallery"
+      ],
+      "title": "잉크 색 블록 — 코랄·청록·세이지 조각",
+      "tone": "playful",
+      "uiPatterns": [
+        "card-grid"
+      ],
+      "visibility": "public"
+    },
+    {
+      "appVersion": null,
+      "asset": {
+        "bytes": 185774,
+        "durationSec": null,
+        "format": "jpeg",
+        "frameCount": null,
+        "hash": "62137ac7aa249eed4d38de73950c2f5d0db2bb293f33fd6afb880ca9938df7ac",
+        "height": 1024,
+        "kind": "still",
+        "originalName": "capture.jpg",
+        "path": "assets/captures/mist-blue-horizon/capture.jpg",
+        "posterPath": null,
+        "thumbPath": "assets/captures/mist-blue-horizon/capture.thumb.webp",
+        "width": 1024
+      },
+      "body": "\n## Layout\n\n위 절반은 아이보리 하늘이고, 가운데에 옅은 청회색 안개 띠가 있다. 아래는 잔물결이 있는 청록 바다이고, 수평선은 화면 가운데보다 조금 아래를 곧게 지난다.\n\n## Color\n\n아이보리, 미스트 블루, 청록, 딥 틸. 수채 종이 결이다.\n\n## Graphic asset\n\n수평으로 나뉜 색 띠를 배경으로 쓰는 워시 원판이다.\n\n## Typography\n\n글자가 없다. 위계는 형태 크기와 색의 대비로만 생긴다.\n\n## Interaction\n\n정지 이미지라 호버·전환·클릭 피드백은 보이지 않는다.\n",
+      "capturedAt": "2026-11-29",
+      "copyTone": "restrained",
+      "insight": "안개 띠가 아이보리 하늘과 청록 바다 사이의 경계를 흐린다.",
+      "platform": "web",
+      "screenType": "gallery",
+      "service": "Hermes studies",
+      "slug": "mist-blue-horizon",
+      "sourceUrl": "https://woongs2021.github.io/Hermes-project-webapp/assets/dna-archive/midjourney/2026-11-29/69_mist_blue_horizon_manual_midjourney.jpg",
+      "tags": [
+        "color",
+        "gallery"
+      ],
+      "title": "미스트 블루 수평선 — 안개 낀 청록 바다",
+      "tone": "calm",
+      "uiPatterns": [
+        "card-grid"
+      ],
+      "visibility": "public"
+    },
+    {
+      "appVersion": null,
+      "asset": {
+        "bytes": 292674,
+        "durationSec": null,
+        "format": "jpeg",
+        "frameCount": null,
+        "hash": "43f97b825cd19d84a5403f220e2d960a1aa45bd64ffb74774f2336fb376f9b41",
+        "height": 1024,
+        "kind": "still",
+        "originalName": "capture.jpg",
+        "path": "assets/captures/monochrome-disc-texture/capture.jpg",
+        "posterPath": null,
+        "thumbPath": "assets/captures/monochrome-disc-texture/capture.thumb.webp",
+        "width": 1024
+      },
+      "body": "\n## Layout\n\n오른쪽 위에서 큰 검정 원반이 화면 밖으로 잘려 들어오고, 왼쪽 아래에는 거친 회색 면이 남는다. 원반 표면에는 가는 동심원 홈이 있다.\n\n## Color\n\n검정, 그래파이트, 회색. 빛은 왼쪽 위에서 비스듬히 들어온다.\n\n## Graphic asset\n\n매끈한 홈 결과 거친 입자 면을 맞대는 재질 원판이다.\n\n## Typography\n\n글자가 없다. 위계는 형태 크기와 색의 대비로만 생긴다.\n\n## Interaction\n\n정지 이미지라 호버·전환·클릭 피드백은 보이지 않는다.\n",
+      "capturedAt": "2026-11-29",
+      "copyTone": "restrained",
+      "insight": "가는 홈이 파인 검정 원반이 거친 회색 면 위에서 크게 잘린다.",
+      "platform": "web",
+      "screenType": "gallery",
+      "service": "Hermes studies",
+      "slug": "monochrome-disc-texture",
+      "sourceUrl": "https://woongs2021.github.io/Hermes-project-webapp/assets/dna-archive/midjourney/2026-11-29/68_monochrome_disc_texture_manual_midjourney.jpg",
+      "tags": [
+        "color",
+        "gallery"
+      ],
+      "title": "모노크롬 디스크 — 홈이 파인 검정 원반",
+      "tone": "editorial",
+      "uiPatterns": [
+        "card-grid"
+      ],
+      "visibility": "public"
+    },
+    {
+      "appVersion": null,
+      "asset": {
+        "bytes": 131397,
+        "durationSec": null,
+        "format": "jpeg",
+        "frameCount": null,
+        "hash": "dd541df66c281cca9e09f785dfd39b187a5529025194ac4440859ffc6ae19b67",
+        "height": 1024,
+        "kind": "still",
+        "originalName": "capture.jpg",
+        "path": "assets/captures/offset-verdigris-forms/capture.jpg",
+        "posterPath": null,
+        "thumbPath": "assets/captures/offset-verdigris-forms/capture.thumb.webp",
+        "width": 1024
+      },
+      "body": "\n## Layout\n\n아이보리 종이 위 왼쪽에 큰 세이지 면이, 오른쪽에 기울어진 검정 기둥이 선다. 두 형태 모두 아래 모서리가 비스듬히 잘리고, 사이의 넓은 여백이 비어 있다.\n\n## Color\n\n세이지 그린, 검정, 아이보리. 판화처럼 입자가 거친 결이다.\n\n## Graphic asset\n\n큰 면 두 개를 비대칭으로 세우는 판화 원판이다.\n\n## Typography\n\n글자가 없다. 위계는 형태 크기와 색의 대비로만 생긴다.\n\n## Interaction\n\n정지 이미지라 호버·전환·클릭 피드백은 보이지 않는다.\n",
+      "capturedAt": "2026-11-29",
+      "copyTone": "restrained",
+      "insight": "넓은 세이지 면과 가는 검정 기둥이 가운데 빈 종이를 사이에 두고 마주 선다.",
+      "platform": "web",
+      "screenType": "gallery",
+      "service": "Hermes studies",
+      "slug": "offset-verdigris-forms",
+      "sourceUrl": "https://woongs2021.github.io/Hermes-project-webapp/assets/dna-archive/midjourney/2026-11-29/66_offset_verdigris_forms_manual_midjourney.jpg",
+      "tags": [
+        "color",
+        "gallery"
+      ],
+      "title": "베르디그리 오프셋 — 세이지 면과 검정 기둥",
+      "tone": "calm",
+      "uiPatterns": [
+        "card-grid"
+      ],
+      "visibility": "public"
+    },
+    {
+      "appVersion": null,
+      "asset": {
+        "bytes": 193920,
+        "durationSec": null,
+        "format": "jpeg",
+        "frameCount": null,
+        "hash": "1fab6cc6b88ed9b53bb99854f687c270cbed328499ade0286ded9f07f1d11521",
+        "height": 1024,
+        "kind": "still",
+        "originalName": "capture.jpg",
+        "path": "assets/captures/verdigris-dune-shadow/capture.jpg",
+        "posterPath": null,
+        "thumbPath": "assets/captures/verdigris-dune-shadow/capture.thumb.webp",
+        "width": 1024
+      },
+      "body": "\n## Layout\n\n위쪽은 청록 그림자이고, 오른쪽 아래로 모래색 빛이 사선으로 들어온다. 바닥은 갈라진 모래 면이고, 아래 가장자리를 가는 줄무늬 그림자가 가로지른다.\n\n## Color\n\n베르디그리 청록, 샌드 베이지, 따뜻한 갈색. 회벽처럼 거친 결이다.\n\n## Graphic asset\n\n빛과 그림자의 사선 하나로 화면을 나누는 색면 원판이다.\n\n## Typography\n\n글자가 없다. 위계는 형태 크기와 색의 대비로만 생긴다.\n\n## Interaction\n\n정지 이미지라 호버·전환·클릭 피드백은 보이지 않는다.\n",
+      "capturedAt": "2026-11-29",
+      "copyTone": "restrained",
+      "insight": "사선 빛 하나가 청록 그림자와 모래색 벽을 나눈다.",
+      "platform": "web",
+      "screenType": "gallery",
+      "service": "Hermes studies",
+      "slug": "verdigris-dune-shadow",
+      "sourceUrl": "https://woongs2021.github.io/Hermes-project-webapp/assets/dna-archive/midjourney/2026-11-29/70_verdigris_dune_shadow_manual_midjourney.jpg",
+      "tags": [
+        "color",
+        "gallery"
+      ],
+      "title": "베르디그리 그림자 — 모래 벽 위 사선 빛",
+      "tone": "calm",
+      "uiPatterns": [
+        "card-grid"
+      ],
+      "visibility": "public"
+    },
+    {
+      "appVersion": null,
+      "asset": {
         "bytes": 233032,
         "durationSec": null,
         "format": "jpeg",
@@ -2308,14 +2524,16 @@
         "striped-corner-geometry",
         "midnight-diagonal-band",
         "woven-color-lattice",
-        "mono-grid-blocks"
+        "mono-grid-blocks",
+        "inked-color-blocks",
+        "verdigris-dune-shadow"
       ],
       "description": "격자, 대각, 궤도 선으로 방향을 만드는 스터디.",
       "slug": "geometric-structures",
       "title": "기하 구조"
     },
     {
-      "body": "\n# Hermes 비주얼 스터디\n\nHermes-project-assets의 Midjourney 카탈로그 64건. 색면, 원반, 아치, 격자, 발광 면.\n",
+      "body": "\n# Hermes 비주얼 스터디\n\nHermes-project-assets의 Midjourney 카탈로그 70건. 색면, 원반, 아치, 격자, 발광 면.\n",
       "captures": [
         "capsule-pattern",
         "directional-flow",
@@ -2380,9 +2598,15 @@
         "monolithic-ring",
         "coral-soft-dunes",
         "blue-paper-planes",
-        "screenprint-flower-bloom"
+        "screenprint-flower-bloom",
+        "offset-verdigris-forms",
+        "inked-color-blocks",
+        "monochrome-disc-texture",
+        "mist-blue-horizon",
+        "verdigris-dune-shadow",
+        "fuchsia-flower-bloom"
       ],
-      "description": "Hermes-project-assets Midjourney 카탈로그 64건.",
+      "description": "Hermes-project-assets Midjourney 카탈로그 70건.",
       "slug": "hermes-gallery",
       "title": "Hermes 비주얼 스터디"
     },
@@ -2395,7 +2619,8 @@
         "coral-blue-luminous-ring",
         "cyan-luminous-arc-edge",
         "frosted-blue-glass-disc",
-        "monolithic-ring"
+        "monolithic-ring",
+        "monochrome-disc-texture"
       ],
       "description": "원, 링, 헤일로가 중심인 스터디.",
       "slug": "luminous-discs",
@@ -2422,7 +2647,11 @@
         "watercolor-block-balance",
         "warm-horizontal-washes",
         "pastel-horizon-wash",
-        "coral-soft-dunes"
+        "coral-soft-dunes",
+        "offset-verdigris-forms",
+        "inked-color-blocks",
+        "mist-blue-horizon",
+        "verdigris-dune-shadow"
       ],
       "description": "베이지, 테라코타, 세이지가 종이 질감으로 겹친 스터디.",
       "slug": "warm-earth-surfaces",
@@ -2431,30 +2660,30 @@
   ],
   "facets": {
     "platform": {
-      "web": 64
+      "web": 70
     },
     "screenType": {
       "detail": 15,
-      "gallery": 39,
+      "gallery": 45,
       "marketing": 10
     },
     "tag": {
       "cards": 4,
-      "color": 64,
+      "color": 70,
       "density": 5,
       "empty-state": 1,
-      "gallery": 31,
+      "gallery": 37,
       "motion": 3,
       "navigation": 3
     },
     "tone": {
-      "calm": 27,
-      "editorial": 30,
+      "calm": 30,
+      "editorial": 32,
       "informational": 1,
-      "playful": 6
+      "playful": 7
     },
     "uiPattern": {
-      "card-grid": 34,
+      "card-grid": 40,
       "data-table": 3,
       "hero-band": 21,
       "split-view": 6
@@ -2463,7 +2692,7 @@
   "target": "public",
   "version": 1,
   "wiki": {
-    "indexBody": "# Wiki index\n\nContent-oriented catalog for the public bundle. Internal-only pages are omitted.\n\n## Patterns\n\n- [캡슐 필드](patterns/capsule-fields.md) — 중심 캡슐과 모듈 아치가 여백과 격자 안에서 프레임으로 읽히는 패턴.\n- [발광 원반](patterns/luminous-discs.md) — 원반의 재질을 면 색이 아니라 가장자리 빛으로 만드는 패턴.\n\n## Services\n\n- [Hermes studies](services/hermes-studies.md) — Hermes-project-assets Midjourney 카탈로그 64건. 색면·원반·기하 스터디.\n\n## Comparisons\n\n- [웜 면과 발광 링](comparisons/warm-vs-luminous.md) — 종이 질감의 따뜻한 색면과, 어두운 배경 위 발광 링의 차이.\n\n## Questions\n\n- [글자 없는 위계](questions/hierarchy-without-type.md) — 글자가 없는 스터디에서 위계를 크기, 대비, 가장자리 중 무엇으로 읽을지.\n",
+    "indexBody": "# Wiki index\n\nContent-oriented catalog for the public bundle. Internal-only pages are omitted.\n\n## Patterns\n\n- [캡슐 필드](patterns/capsule-fields.md) — 중심 캡슐과 모듈 아치가 여백과 격자 안에서 프레임으로 읽히는 패턴.\n- [발광 원반](patterns/luminous-discs.md) — 원반의 재질을 면 색이 아니라 가장자리 빛으로 만드는 패턴.\n\n## Services\n\n- [Hermes studies](services/hermes-studies.md) — Hermes-project-assets Midjourney 카탈로그 70건. 색면·원반·기하 스터디.\n\n## Comparisons\n\n- [웜 면과 발광 링](comparisons/warm-vs-luminous.md) — 종이 질감의 따뜻한 색면과, 어두운 배경 위 발광 링의 차이.\n\n## Questions\n\n- [글자 없는 위계](questions/hierarchy-without-type.md) — 글자가 없는 스터디에서 위계를 크기, 대비, 가장자리 중 무엇으로 읽을지.\n",
     "logEntries": [
       {
         "date": "2026-11-22",
@@ -2829,7 +3058,7 @@
         "visibility": "public"
       },
       {
-        "body": "\n# Hermes studies\n\n제품 UI가 아니라 비주얼 스터디다. 색, 가장자리, 여백, 재질만 기록한다.\n\n## 관련 캡처\n\n- [[capsule-pattern]]\n- [[modular-arch-surface]]\n- [[coral-blue-luminous-ring]]\n- [[bitmap-stripe-rhythm]]\n- [[floral-radial-bloom]]\n- [[iridescent-chrome-field]]\n- [[monochrome-architectural-block]]\n- [[textile-horizontal-bands]]\n- [[woven-modular-block-grid]]\n- [[coral-black-stripe-block]]\n- [[black-mountain-red-horizon]]\n- [[deep-teal-pinch-light]]\n- [[warm-amber-folded-surface]]\n- [[cropped-circular-segments]]\n- [[electric-blue-pinch-fold]]\n- [[textile-vertical-bar-grid]]\n- [[warm-horizon-brush-field]]\n- [[torn-burgundy-olive-collage]]\n- [[rounded-overprint-color-blocks]]\n- [[ivory-blind-emboss-relief]]\n- [[torn-cobalt-black-paper-edge]]\n- [[diagonal-textile-stripe-bands]]\n- [[offset-checker-grid]]\n- [[citrus-arc-blocks]]\n- [[pastel-rolling-ridges]]\n- [[cobalt-diagonal-fold]]\n- [[vermilion-spray-bloom]]\n- [[coral-cyan-edge]]\n- [[blue-brush-horizon]]\n- [[striped-corner-geometry]]\n- [[black-monolith-field]]\n- [[midnight-diagonal-band]]\n- [[ivory-crescent-layers]]\n- [[red-blue-arch]]\n- [[magenta-arc-repeat]]\n- [[indigo-rainbow-arches]]\n- [[watercolor-block-balance]]\n- [[woven-color-lattice]]\n- [[warm-horizontal-washes]]\n- [[prism-sheet-crossing]]\n- [[chromatic-glass-ribbons]]\n- [[liquid-prism-channels]]\n- [[graphite-fold-plane]]\n- [[pastel-horizon-wash]]\n- [[tactile-braille-grid]]\n- [[vermilion-black-planes]]\n- [[mono-grid-blocks]]\n- [[monolithic-ring]]\n- [[coral-soft-dunes]]\n- [[blue-paper-planes]]\n- [[screenprint-flower-bloom]]\n",
+        "body": "\n# Hermes studies\n\n제품 UI가 아니라 비주얼 스터디다. 색, 가장자리, 여백, 재질만 기록한다.\n\n## 관련 캡처\n\n- [[capsule-pattern]]\n- [[modular-arch-surface]]\n- [[coral-blue-luminous-ring]]\n- [[bitmap-stripe-rhythm]]\n- [[floral-radial-bloom]]\n- [[iridescent-chrome-field]]\n- [[monochrome-architectural-block]]\n- [[textile-horizontal-bands]]\n- [[woven-modular-block-grid]]\n- [[coral-black-stripe-block]]\n- [[black-mountain-red-horizon]]\n- [[deep-teal-pinch-light]]\n- [[warm-amber-folded-surface]]\n- [[cropped-circular-segments]]\n- [[electric-blue-pinch-fold]]\n- [[textile-vertical-bar-grid]]\n- [[warm-horizon-brush-field]]\n- [[torn-burgundy-olive-collage]]\n- [[rounded-overprint-color-blocks]]\n- [[ivory-blind-emboss-relief]]\n- [[torn-cobalt-black-paper-edge]]\n- [[diagonal-textile-stripe-bands]]\n- [[offset-checker-grid]]\n- [[citrus-arc-blocks]]\n- [[pastel-rolling-ridges]]\n- [[cobalt-diagonal-fold]]\n- [[vermilion-spray-bloom]]\n- [[coral-cyan-edge]]\n- [[blue-brush-horizon]]\n- [[striped-corner-geometry]]\n- [[black-monolith-field]]\n- [[midnight-diagonal-band]]\n- [[ivory-crescent-layers]]\n- [[red-blue-arch]]\n- [[magenta-arc-repeat]]\n- [[indigo-rainbow-arches]]\n- [[watercolor-block-balance]]\n- [[woven-color-lattice]]\n- [[warm-horizontal-washes]]\n- [[prism-sheet-crossing]]\n- [[chromatic-glass-ribbons]]\n- [[liquid-prism-channels]]\n- [[graphite-fold-plane]]\n- [[pastel-horizon-wash]]\n- [[tactile-braille-grid]]\n- [[vermilion-black-planes]]\n- [[mono-grid-blocks]]\n- [[monolithic-ring]]\n- [[coral-soft-dunes]]\n- [[blue-paper-planes]]\n- [[screenprint-flower-bloom]]\n- [[offset-verdigris-forms]]\n- [[inked-color-blocks]]\n- [[monochrome-disc-texture]]\n- [[mist-blue-horizon]]\n- [[verdigris-dune-shadow]]\n- [[fuchsia-flower-bloom]]\n",
         "captureRefs": [
           "bitmap-stripe-rhythm",
           "black-monolith-field",
@@ -2849,19 +3078,24 @@
           "diagonal-textile-stripe-bands",
           "electric-blue-pinch-fold",
           "floral-radial-bloom",
+          "fuchsia-flower-bloom",
           "graphite-fold-plane",
           "indigo-rainbow-arches",
+          "inked-color-blocks",
           "iridescent-chrome-field",
           "ivory-blind-emboss-relief",
           "ivory-crescent-layers",
           "liquid-prism-channels",
           "magenta-arc-repeat",
           "midnight-diagonal-band",
+          "mist-blue-horizon",
           "modular-arch-surface",
           "mono-grid-blocks",
           "monochrome-architectural-block",
+          "monochrome-disc-texture",
           "monolithic-ring",
           "offset-checker-grid",
+          "offset-verdigris-forms",
           "pastel-horizon-wash",
           "pastel-rolling-ridges",
           "prism-sheet-crossing",
@@ -2874,6 +3108,7 @@
           "textile-vertical-bar-grid",
           "torn-burgundy-olive-collage",
           "torn-cobalt-black-paper-edge",
+          "verdigris-dune-shadow",
           "vermilion-black-planes",
           "vermilion-spray-bloom",
           "warm-amber-folded-surface",
@@ -2884,7 +3119,7 @@
           "woven-modular-block-grid"
         ],
         "id": "services/hermes-studies",
-        "summary": "Hermes-project-assets Midjourney 카탈로그 64건. 색면·원반·기하 스터디.",
+        "summary": "Hermes-project-assets Midjourney 카탈로그 70건. 색면·원반·기하 스터디.",
         "title": "Hermes studies",
         "visibility": "public"
       }

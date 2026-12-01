@@ -60,7 +60,7 @@ localhost에서 만든·복제한·이름을 바꾼·지운 프로젝트는 `pre
 | `presentation/motions.json` | Motions 기본값(이 값을 기본값으로 설정으로 생긴다. 없으면 처음 값) |
 | `public/data/conference.json` | Conference Slide 배경·연사·로고 목록 |
 | `public/assets/conference/` | Conference 에셋(Slide 배경 이미지·영상, 연사 사진, 로고) |
-| `public/data/index.json` | 그래픽 라이브러리 목록(ASSETS 탭, 64점). 이미지는 AX-DESIGN-TOOL 배포 사이트의 `assets/captures/`에서 불러온다 |
+| `public/data/index.json` | 그래픽 라이브러리 목록(ASSETS 탭, 70점). 이미지는 AX-DESIGN-TOOL 배포 사이트의 `assets/captures/`에서 불러온다 |
 | `phase 2-resources/` | 페이지 폴더 동기화가 폴더에 복사하는 Conference 원본(연사 사진·로고·Slide 배경) |
 | `scripts/` | dev 서버 경로(`projects.ts`, `presentation-project.ts`), Figma 브리지, 빌드, 테스트 |
 | `docs/` | 개발 단계 문서(Dev Phase 1·2·3) |
