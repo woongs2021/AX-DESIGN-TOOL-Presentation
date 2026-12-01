@@ -8873,8 +8873,11 @@ export function bindStudio(
     if (document.documentElement.classList.contains("is-presenting")) return;
     const target = event.target;
     if (textTarget(target) || editing) return;
-    if (target instanceof Element && target.closest(".deck__rail, .confirm-backdrop")) return;
+    if (target instanceof Element && target.closest(".confirm-backdrop")) return;
     const files = clipboardFiles(event.clipboardData);
+    // Picking a page in the rail leaves the focus there. ⌘V then still pastes copied objects or a Motions clip into the
+    // open page; pages copied in the rail (their keydown handler pastes them) and system files stay the rail's.
+    if (target instanceof Element && target.closest(".deck__rail") && (files.length > 0 || clipKind === "page")) return;
     if (files.length > 0 && !state.code.trim()) {
       event.preventDefault();
       void placePastedMedia(files);
