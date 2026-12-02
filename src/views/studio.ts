@@ -458,7 +458,8 @@ type GifDecoder = {
   decode(options: { frameIndex: number }): Promise<{ image: GifImage }>;
   close?: () => void;
 };
-type GifClip = { frames: HTMLCanvasElement[]; times: number[] };
+/** A GIF open for playing. Its frames are decoded one at a time as they are shown, so a large GIF does not fill memory. */
+type GifStream = { decoder: GifDecoder; count: number };
 type MotionPlayer = {
   id: string;
   url: string;
@@ -469,7 +470,6 @@ type MotionPlayer = {
   setOnce: (once: boolean) => void;
 };
 
-const gifClips = new Map<string, Promise<GifClip | null>>();
 const motionPlayers = new Map<string, MotionPlayer>();
 const motionSkip = new Set<string>();
 let motionHost: HTMLDivElement | null = null;
@@ -477,41 +477,25 @@ let motionEpoch = 1;
 let videoEpoch = 0;
 let overlayEpoch = 0;
 
-function gifClip(url: string): Promise<GifClip | null> {
-  let pending = gifClips.get(url);
-  if (!pending) {
-    pending = decodeGif(url).catch(() => null);
-    gifClips.set(url, pending);
-  }
-  return pending;
-}
-
-async function decodeGif(url: string): Promise<GifClip | null> {
+async function openGif(url: string): Promise<GifStream | null> {
   const Decoder = (globalThis as unknown as { ImageDecoder?: new (init: { data: BufferSource; type: string }) => GifDecoder }).ImageDecoder;
   if (!Decoder) return null;
   const response = await fetch(url);
   if (!response.ok) return null;
   const decoder = new Decoder({ data: await response.arrayBuffer(), type: "image/gif" });
-  await decoder.tracks.ready;
+  try {
+    await decoder.tracks.ready;
+    await decoder.completed;
+  } catch {
+    decoder.close?.();
+    return null;
+  }
   const count = decoder.tracks.selectedTrack?.frameCount ?? 0;
   if (count < 2) {
     decoder.close?.();
     return null;
   }
-  const frames: HTMLCanvasElement[] = [];
-  const times: number[] = [];
-  for (let index = 0; index < count; index += 1) {
-    const { image } = await decoder.decode({ frameIndex: index });
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, image.displayWidth || image.codedWidth || 1);
-    canvas.height = Math.max(1, image.displayHeight || image.codedHeight || 1);
-    canvas.getContext("2d")?.drawImage(image, 0, 0);
-    frames.push(canvas);
-    times.push(Math.max(20, (image.duration ?? 100_000) / 1000));
-    image.close?.();
-  }
-  decoder.close?.();
-  return frames.length > 1 ? { frames, times } : null;
+  return { decoder, count };
 }
 
 function stopMotion(): void {
@@ -603,6 +587,8 @@ async function captureVideoPoster(url: string): Promise<HTMLImageElement | null>
 }
 
 const gifStills = new Map<string, Promise<HTMLImageElement | null>>();
+/** How long a failed gif still waits before it may be tried again. A large gif is fetched whole for it. */
+const GIF_STILL_RETRY_MS = 5000;
 
 /**
  * A gif's still (대표 화면), as a video's: its middle frame, kept as its picture in imageCache, so PDF, PPTX, PNG, and
@@ -611,13 +597,21 @@ const gifStills = new Map<string, Promise<HTMLImageElement | null>>();
 function captureGifStill(url: string): Promise<HTMLImageElement | null> {
   let pending = gifStills.get(url);
   if (!pending) {
-    pending = middleGifFrame(url)
+    const attempt: Promise<HTMLImageElement | null> = middleGifFrame(url)
       .catch(() => null)
       .then((image) => {
         if (!image) return loadImage(url).catch(() => null);
         imageCache.set(url, image);
         return image;
+      })
+      .then((image) => {
+        // A failure (a file not fully there yet, a decoder that gave up) is kept only briefly, so a later still tries again.
+        if (!image) window.setTimeout(() => {
+          if (gifStills.get(url) === attempt) gifStills.delete(url);
+        }, GIF_STILL_RETRY_MS);
+        return image;
       });
+    pending = attempt;
     gifStills.set(url, pending);
   }
   return pending;
@@ -1108,6 +1102,16 @@ export function studioImagesReady(state: StudioState, config: StudioConfig): boo
 }
 
 /** Paints a page the way the editor canvas does, then returns a preview image. */
+/** Whether every video and gif layer's still is ready. A still drawn before it is complete leaves the clip out. */
+export function mediaStillsReady(state: StudioState, config: StudioConfig): boolean {
+  const { srcUrl } = studioSources(state, config);
+  return state.layers.every((layer) => {
+    if (layer.kind !== "image" || !isMotionSrc(layer.src)) return true;
+    const image = imageCache.get(srcUrl(layer.src));
+    return !!image?.complete && image.naturalWidth > 0;
+  });
+}
+
 export async function renderStudioStill(state: StudioState, config: StudioConfig, type = "image/jpeg"): Promise<string> {
   const canvas = await paintStill(state, config, 960);
   return canvas.toDataURL(type, 0.9);
@@ -5704,21 +5708,50 @@ export function bindStudio(
   const gifStill = new Set<string>();
   const startGifPlayer = (layer: ImageLayer, url: string, once: boolean): MotionPlayer => {
     const canvas = document.createElement("canvas");
-    let clip: GifClip | null = null;
+    let gif: GifStream | null = null;
     let index = 0;
     let timer = 0;
     let stopped = false;
-    const draw = () => {
-      const frame = clip?.frames[index];
-      if (!frame) return;
-      if (canvas.width !== frame.width || canvas.height !== frame.height) {
-        canvas.width = frame.width;
-        canvas.height = frame.height;
+    // Each restart or stop starts a new run, so a frame still decoding for an older run is dropped.
+    let run = 0;
+    /** Decodes and draws frame `at`. Its display time in ms, or null when the run moved on or decoding failed. */
+    const show = async (at: number, token: number): Promise<number | null> => {
+      if (!gif) return null;
+      let image: GifImage;
+      try {
+        ({ image } = await gif.decoder.decode({ frameIndex: at }));
+      } catch {
+        return null;
+      }
+      if (stopped || token !== run) {
+        image.close?.();
+        return null;
+      }
+      const width = Math.max(1, image.displayWidth || image.codedWidth || 1);
+      const height = Math.max(1, image.displayHeight || image.codedHeight || 1);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
       }
       const ctx = canvas.getContext("2d");
       // Each decoded frame is the whole picture. On a GIF with a clear background the last frame would show through and trail.
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
-      ctx?.drawImage(frame, 0, 0);
+      ctx?.clearRect(0, 0, width, height);
+      ctx?.drawImage(image, 0, 0);
+      const time = Math.max(20, (image.duration ?? 100_000) / 1000);
+      image.close?.();
+      return time;
+    };
+    const step = async (token: number) => {
+      if (stopped || !gif || token !== run) return;
+      const shownAt = performance.now();
+      const time = await show(index, token);
+      if (time == null || stopped || !gif || token !== run) return;
+      if (index + 1 >= gif.count) {
+        if (player.once) return;
+        index = 0;
+      } else index += 1;
+      // The frame's own time, less what decoding it took.
+      timer = window.setTimeout(() => void step(token), Math.max(0, time - (performance.now() - shownAt)));
     };
     const player: MotionPlayer = {
       id: layer.id,
@@ -5727,31 +5760,28 @@ export function bindStudio(
       el: canvas,
       stop() {
         stopped = true;
+        run += 1;
         window.clearTimeout(timer);
+        gif?.decoder.close?.();
+        gif = null;
       },
       setOnce(next) {
         player.once = next;
       },
       restart() {
         window.clearTimeout(timer);
-        if (!clip) return;
+        if (!gif) return;
+        run += 1;
         index = 0;
-        draw();
-        const step = () => {
-          if (stopped || !clip) return;
-          if (index + 1 >= clip.frames.length) {
-            if (player.once) return;
-            index = 0;
-          } else index += 1;
-          draw();
-          timer = window.setTimeout(step, clip.times[index] ?? 100);
-        };
-        timer = window.setTimeout(step, clip.times[0] ?? 100);
+        void step(run);
       },
     };
-    void gifClip(url).then((decoded) => {
-      if (stopped) return;
-      if (!decoded) {
+    void openGif(url).catch(() => null).then((opened) => {
+      if (stopped) {
+        opened?.decoder.close?.();
+        return;
+      }
+      if (!opened) {
         gifStill.add(url);
         player.stop();
         player.el.remove();
@@ -5760,7 +5790,7 @@ export function bindStudio(
         paint();
         return;
       }
-      clip = decoded;
+      gif = opened;
       player.restart();
     });
     return player;

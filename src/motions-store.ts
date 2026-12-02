@@ -1,14 +1,16 @@
 /**
  * What the Motions tab remembers in this browser (localStorage ax-motions): the last sub-tab and preset, each
- * preset's changed values, the sentence and its 강조 단어, the image slots, the output size, and the preview backdrop.
+ * preset's changed values, the sentence and its 강조 단어, the image slots, the output and GIF sizes, and the preview backdrop.
  */
 import {
+  MOTION_GIF_SIZES,
   MOTION_KINDS,
   MOTION_OUTPUTS,
   MOTION_SLOTS,
   changedMotionValues,
   defaultMotionValues,
   normalizeMotionValues,
+  type MotionGifSize,
   type MotionKind,
   type MotionOutput,
   type MotionPreset,
@@ -32,11 +34,12 @@ export type MotionsMemory = {
   /** Slot refs in order, or null before the slots were ever set (the defaults fill them). */
   slots: (string | null)[] | null;
   output: MotionOutput;
+  gifSize: MotionGifSize;
   backdrop: MotionBackdrop | null;
 };
 
 function blank(): MotionsMemory {
-  return { kind: "typography", last: {}, values: {}, text: "", strong: null, slots: null, output: 1080, backdrop: null };
+  return { kind: "typography", last: {}, values: {}, text: "", strong: null, slots: null, output: 1080, gifSize: 720, backdrop: null };
 }
 
 export function readMotionsMemory(): MotionsMemory {
@@ -55,6 +58,7 @@ export function readMotionsMemory(): MotionsMemory {
       memory.slots = Array.from({ length: MOTION_SLOTS }, (_, at) => (typeof raw.slots?.[at] === "string" ? (raw.slots[at] as string) : null));
     }
     if (MOTION_OUTPUTS.includes(raw.output as MotionOutput)) memory.output = raw.output as MotionOutput;
+    if (MOTION_GIF_SIZES.includes(raw.gifSize as MotionGifSize)) memory.gifSize = raw.gifSize as MotionGifSize;
     if (raw.backdrop === "checker" || raw.backdrop === "dark" || raw.backdrop === "light") memory.backdrop = raw.backdrop;
   } catch {
     /* A broken save starts fresh. */

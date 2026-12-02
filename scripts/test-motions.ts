@@ -359,20 +359,21 @@ Object.assign(globalThis, {
 });
 const { MOTIONS_KEY, clearMotionsMemory, presetValues, readMotionsMemory, savePresetValues, writeMotionsMemory } = await import("../src/motions-store.ts");
 const shine = findMotionPreset("typo-shine")!;
-assert.deepEqual(readMotionsMemory(), { kind: "typography", last: {}, values: {}, text: "", strong: null, slots: null, output: 1080, backdrop: null });
+assert.deepEqual(readMotionsMemory(), { kind: "typography", last: {}, values: {}, text: "", strong: null, slots: null, output: 1080, gifSize: 720, backdrop: null });
 savePresetValues(shine, { ...defaultMotionValues(shine, "dark"), speed: 1.5 }, "dark");
 assert.deepEqual(readMotionsMemory().values[shine.id], { speed: 1.5 }, "only the changed value is stored");
 assert.equal(presetValues(shine, "light").speed, 1.5);
 assert.equal(presetValues(shine, "light").color, defaultMotionValues(shine, "light").color, "an untouched text color follows the mode");
 savePresetValues(shine, defaultMotionValues(shine, "dark"), "dark");
 assert.equal(readMotionsMemory().values[shine.id], undefined, "back to the defaults stores nothing");
-store.set(MOTIONS_KEY, JSON.stringify({ kind: "video", last: { typography: 3, image: "img-carousel" }, text: 5, slots: ["lib:a", 3, null], slotsVersion: 2, output: 999, backdrop: "neon" }));
+store.set(MOTIONS_KEY, JSON.stringify({ kind: "video", last: { typography: 3, image: "img-carousel" }, text: 5, slots: ["lib:a", 3, null], slotsVersion: 2, output: 999, gifSize: 500, backdrop: "neon" }));
 const odd = readMotionsMemory();
 assert.equal(odd.kind, "typography");
 assert.deepEqual(odd.last, { image: "img-carousel" });
 assert.equal(odd.text, "");
 assert.deepEqual(odd.slots, ["lib:a", null, null, null, null, null, null, null]);
 assert.equal(odd.output, 1080);
+assert.equal(odd.gifSize, 720, "a GIF size that is not offered falls back to 720");
 assert.equal(odd.backdrop, null);
 store.set(MOTIONS_KEY, JSON.stringify({ slots: ["pres:project-1/page-01/image.png", "conf:speaker-a"], text: "그대로" }));
 assert.equal(readMotionsMemory().slots, null, "slots saved before the graphic-library examples go back to the examples");
@@ -382,13 +383,17 @@ writeMotionsMemory((memory) => {
 });
 assert.equal(readMotionsMemory().slots?.[0], "lib:a", "slots saved now are kept");
 writeMotionsMemory((memory) => {
+  memory.gifSize = 1440;
+});
+assert.equal(readMotionsMemory().gifSize, 1440, "the picked GIF size is kept");
+writeMotionsMemory((memory) => {
   memory.strong = [0, 3];
 });
 assert.deepEqual(readMotionsMemory().strong, [0, 3], "the 강조 단어 are kept");
 store.set(MOTIONS_KEY, JSON.stringify({ strong: [1, "x", -2, 2.5, 4] }));
 assert.deepEqual(readMotionsMemory().strong, [1, 4]);
 clearMotionsMemory();
-assert.deepEqual(readMotionsMemory(), { kind: "typography", last: {}, values: {}, text: "", strong: null, slots: null, output: 1080, backdrop: null }, "완전 리셋 forgets everything");
+assert.deepEqual(readMotionsMemory(), { kind: "typography", last: {}, values: {}, text: "", strong: null, slots: null, output: 1080, gifSize: 720, backdrop: null }, "완전 리셋 forgets everything");
 store.set(MOTIONS_KEY, JSON.stringify({ values: { "typo-shine": { speed: 99, glow: "x" } } }));
 assert.equal(presetValues(shine, "dark").speed, 3, "a stored value out of range is clamped");
 assert.equal(presetValues(shine, "dark").glow, defaultMotionValues(shine, "dark").glow, "a stored value of the wrong type is the default");

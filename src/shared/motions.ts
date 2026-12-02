@@ -19,6 +19,9 @@ export const MOTION_TEXT_MAX = 120;
 export const MOTION_SLOTS = 8;
 export const MOTION_OUTPUTS = [1080, 2160] as const;
 export type MotionOutput = (typeof MOTION_OUTPUTS)[number];
+/** GIF 복사 sizes. A GIF is heavy, so 720 is the default; a motion shown large on a slide needs more. */
+export const MOTION_GIF_SIZES = [720, 1080, 1440] as const;
+export type MotionGifSize = (typeof MOTION_GIF_SIZES)[number];
 
 export type MotionValue = number | string | boolean;
 export type MotionValues = Record<string, MotionValue>;

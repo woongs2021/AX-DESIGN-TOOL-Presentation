@@ -12,6 +12,7 @@ import {
   pageClipIsCurrent,
   renderStudio,
   renderStudioScene,
+  mediaStillsReady,
   renderStudioStill,
   layerLinkAt,
   settleLayerMotions,
@@ -1900,8 +1901,11 @@ async function mirrorMediaStill(mirror: number, page: PresentationPage, config: 
       }
       if (mirror !== thumbMirror) return;
       if (image.naturalWidth > 0) {
-        drawn = key;
-        mediaStill = { page, key, url };
+        // Without a clip's still (it failed for now), draw what there is and try again after a pause.
+        if (mediaStillsReady(page.state, config)) {
+          drawn = key;
+          mediaStill = { page, key, url };
+        }
         live.width = image.naturalWidth;
         live.height = image.naturalHeight;
         live.getContext("2d")?.drawImage(image, 0, 0);
@@ -1918,9 +1922,11 @@ function paintMissingThumbs(root: HTMLElement, deck: PresentationDeck, index: Co
       if (job !== thumbJob) return;
       const item = deck.pages[at];
       if (!item || item.thumb || at === deck.selected) continue;
-      const url = await renderStudioStill(item.state, presentationStudioConfig(index, historyKey(project, item.id), "", project.media)).catch(() => "");
+      const config = presentationStudioConfig(index, historyKey(project, item.id), "", project.media);
+      const url = await renderStudioStill(item.state, config).catch(() => "");
       if (job !== thumbJob || !url || deck.pages[at] !== item || item.thumb) continue;
-      item.thumb = url;
+      // A thumbnail missing a clip's still is shown but not kept, so the next pass paints it again.
+      if (mediaStillsReady(item.state, config)) item.thumb = url;
       const slot = root.querySelector(`[data-deck-page="${at}"] .deck__thumb`);
       if (!slot?.isConnected || slot.querySelector("canvas")) continue;
       slot.replaceChildren();

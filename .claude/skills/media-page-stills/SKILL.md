@@ -31,7 +31,11 @@ description: AX DESIGN TOOL Presentation에서 영상·움직이는 GIF가 든 �
 
 - 정지 그림을 만드는 새 경로는 `prepareStill`의 `imageOf`·`background`를 쓰고 `drawCard`에 `settled`를 `true`로 넘긴다. 편집기의 `imageOf`를 쓰면 스틸이 아직 없을 때 첫 프레임이나 빈칸이 나온다.
 - 새 재생형 파일 종류를 받으면 `isMotionSrc`(`src/shared/studio.ts`)와 `prepareStill`에 대표 화면 규칙을 같이 넣는다.
-- GIF 대표 화면을 위해 모든 프레임을 풀지 않는다. `gifClip`은 편집기 재생용이라, 1280×634 GIF 158프레임이면 수백 MB가 된다.
+- GIF 대표 화면을 위해 모든 프레임을 풀지 않는다. 편집기 재생기(`openGif`)도 보여 줄 프레임만 그때 푼다. 2026-12-02 전에는 모든 프레임을 미리 풀어, 1440px GIF 하나에 약 1.9GB를 썼다.
+- 대표 화면 실패는 오래 기억하지 않는다.
+  - `captureGifStill`은 실패 결과를 5초(`GIF_STILL_RETRY_MS`)만 들고 있다가 다시 시도한다. 영상은 원래 성공만 기억한다.
+  - 레일 썸네일은 `mediaStillsReady`가 참일 때만 완성으로 친다. 열린 페이지(`mirrorMediaStill`)는 0.5초마다 다시 그리고, 다른 페이지(`paintMissingThumbs`)는 다음 화면 갱신 때 다시 그린다.
+  - 2026-12-02 전에는 한 번 실패하면 새로고침 전까지 GIF 없는 썸네일이 남았다. VS Code에서 page 11에 50MB GIF를 붙였을 때 실제로 그랬다.
 - 편집기 캔버스에 영상·GIF 스틸을 깔지 않는다. 투명 WebM 아래로 비쳐 두 겹이 된다.
 
 ## 확인하는 법
@@ -41,7 +45,7 @@ description: AX DESIGN TOOL Presentation에서 영상·움직이는 GIF가 든 �
    ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 <파일>
    ffmpeg -v error -y -i <파일> -vf "select=eq(n\,<프레임수/2>)" -frames:v 1 expected.png
    ```
-2. **브라우저 확인.** 사용자 프로젝트를 테스트 프로필로 열지 않는다. project 1만 넣은 스크래치 복사본을 다른 포트(예: 5181)로 띄워서 한다.
+2. **브라우저 확인.** 일시적 실패는 puppeteer 요청 가로채기로 처음 몇 초만 그 파일을 503으로 돌려주어 만든다. 막는 시간은 페이지를 열기 전부터 잡는다. 그 뒤 새로고침 없이 썸네일이 돌아오는지 본다. 사용자 프로젝트를 테스트 프로필로 열지 않는다. project 1만 넣은 스크래치 복사본을 다른 포트(예: 5181)로 띄워서 한다.
    - 확인할 미디어가 없으면 복사본 `deck.json`에 레이어를 넣고, 파일은 그 페이지 폴더와 `page.json`의 `placed`에 넣는다.
    - 페이지를 골랐다가 다른 페이지로 옮긴 뒤 `.deck__rail`을 스크린샷한다.
    - 편집기에서 GIF가 여전히 움직이는지도 본다. 0.7초 간격 스테이지 스크린샷이 서로 달라야 한다.

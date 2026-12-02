@@ -11,6 +11,7 @@ import { findMotionPreset, motionPresetsOf } from "../motions/index.ts";
 import { motionCode } from "../motions/code-export.ts";
 import {
   MOTION_DEFAULT_TEXT,
+  MOTION_GIF_SIZES,
   MOTION_KINDS,
   MOTION_KIND_LABEL,
   MOTION_OUTPUTS,
@@ -28,6 +29,7 @@ import {
   motionText,
   motionWords,
   type MotionDefaults,
+  type MotionGifSize,
   type MotionKind,
   type MotionOutput,
   type MotionPrepared,
@@ -54,7 +56,7 @@ import {
   type MotionAsset,
 } from "../motion-assets.ts";
 import { findProject, lastOpened, listProjects } from "../projects-store.ts";
-import { MOTION_GIF_FPS, MOTION_GIF_SIZE, encodeMotion, encodeMotionGif, motionFontsReady, motionVideoSupported } from "./motion-render.ts";
+import { MOTION_GIF_FPS, encodeMotion, encodeMotionGif, motionFontsReady, motionVideoSupported } from "./motion-render.ts";
 import { noteMotionClip } from "./studio.ts";
 
 type Mode = "light" | "dark";
@@ -207,6 +209,7 @@ export function renderMotions(view: MotionsView): string {
     (item) => `<button type="button" class="chip" data-backdrop="${item.id}" aria-pressed="${item.id === backdrop}">${item.label}</button>`,
   ).join("");
   const outputs = MOTION_OUTPUTS.map((size) => `<option value="${size}"${size === memory.output ? " selected" : ""}>${size} × ${size}</option>`).join("");
+  const gifSizes = MOTION_GIF_SIZES.map((size) => `<option value="${size}"${size === memory.gifSize ? " selected" : ""}>${size} × ${size}</option>`).join("");
   return `
     <section class="motions" data-kind="${preset.kind}" data-backdrop="${backdrop}" aria-label="Motions">
       <div class="motions__bar">
@@ -234,11 +237,14 @@ export function renderMotions(view: MotionsView): string {
           </div>
           <div class="motions__options">
             <div class="motions__chips" role="group" aria-label="프리뷰 바탕">${backdropButtons}</div>
-            <label class="motions__output">출력 <select class="studio__control" id="motion-output">${outputs}</select></label>
+            <div class="motions__sizes">
+              <label class="motions__output">출력 <select class="studio__control" id="motion-output">${outputs}</select></label>
+              <label class="motions__output" title="GIF 복사 크기. 크게 쓸수록 선명하지만 파일이 무거워집니다.">GIF <select class="studio__control" id="motion-gif-size">${gifSizes}</select></label>
+            </div>
           </div>
           <div class="motions__export">
             <button type="button" class="button" id="motion-copy-video"${job && job.kind !== "video" ? " disabled" : ""}>${copyLabel("video")}</button>
-            <button type="button" class="button button--secondary" id="motion-copy-gif" title="${MOTION_GIF_SIZE} × ${MOTION_GIF_SIZE} · ${MOTION_GIF_FPS}fps"${job && job.kind !== "gif" ? " disabled" : ""}>${copyLabel("gif")}</button>
+            <button type="button" class="button button--secondary" id="motion-copy-gif" title="${memory.gifSize} × ${memory.gifSize} · ${MOTION_GIF_FPS}fps"${job && job.kind !== "gif" ? " disabled" : ""}>${copyLabel("gif")}</button>
             <button type="button" class="button button--secondary" id="motion-copy-code">코드 복사</button>
           </div>
           <p class="motions__status" id="motion-status" role="status" aria-live="polite"></p>
@@ -652,6 +658,16 @@ export function bindMotions(root: HTMLElement, view: MotionsView, onChange: () =
       stored.output = MOTION_OUTPUTS.includes(size) ? size : 1080;
     });
   });
+  const gifSize = $<HTMLSelectElement>("#motion-gif-size");
+  gifSize?.addEventListener("change", () => {
+    const size = Number(gifSize.value) as MotionGifSize;
+    const picked = MOTION_GIF_SIZES.includes(size) ? size : 720;
+    writeMotionsMemory((stored) => {
+      stored.gifSize = picked;
+    });
+    const button = $<HTMLButtonElement>("#motion-copy-gif");
+    if (button) button.title = `${picked} × ${picked} · ${MOTION_GIF_FPS}fps`;
+  });
 
   /* ---------- 영상 복사 · GIF 복사 · 코드 복사 ---------- */
   const copyMotion = (kind: CopyKind) => {
@@ -661,7 +677,7 @@ export function bindMotions(root: HTMLElement, view: MotionsView, onChange: () =
     }
     const name = COPY_NAME[kind];
     void (async () => {
-      const size = kind === "gif" ? MOTION_GIF_SIZE : readMotionsMemory().output;
+      const size = kind === "gif" ? readMotionsMemory().gifSize : readMotionsMemory().output;
       const transparent = state.values.background !== "solid";
       if (kind === "video" && !(await motionVideoSupported(size, transparent))) {
         showToast(transparent ? "이 브라우저는 투명 영상을 만들 수 없습니다. 배경을 단색으로 바꾸거나 Chrome에서 만드세요." : "이 브라우저는 영상을 만들 수 없습니다. Chrome에서 만드세요.");
@@ -677,7 +693,7 @@ export function bindMotions(root: HTMLElement, view: MotionsView, onChange: () =
           mine.percent = done;
           syncJobButton();
         };
-        const made = kind === "gif" ? await encodeMotionGif(setup, progress, mine.cancel) : await encodeMotion(setup, size, progress, mine.cancel);
+        const made = kind === "gif" ? await encodeMotionGif(setup, size, progress, mine.cancel) : await encodeMotion(setup, size, progress, mine.cancel);
         if (!made) {
           if (live === state) status(`${name.noun} 만들기를 취소했습니다.`);
           return;
