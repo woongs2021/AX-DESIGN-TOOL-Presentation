@@ -787,6 +787,25 @@ assert.equal(longReader.numFrames(), 40);
 const lastFrame = new Uint8Array(64 * 64 * 4);
 longReader.decodeAndBlitFrameRGBA(39, lastFrame);
 assert.ok(lastFrame.some((value) => value > 0), "the last frame decodes");
+// Colors come from median cut with each box's real mean color: a smooth 64 x 64 gradient (4096 colors) stays close.
+const gradient = new Uint8ClampedArray(64 * 64 * 4);
+for (let y = 0; y < 64; y += 1) {
+  for (let x = 0; x < 64; x += 1) {
+    const at = (y * 64 + x) * 4;
+    gradient[at] = x * 4;
+    gradient[at + 1] = y * 4;
+    gradient[at + 2] = 128 + ((x + y) >> 1);
+    gradient[at + 3] = 255;
+  }
+}
+const gradientGif = createGifEncoder(64, 64, 1);
+gradientGif.add(gradient, 4);
+const gradientOut = new Uint8Array(64 * 64 * 4);
+new GifReader(gradientGif.finish()).decodeAndBlitFrameRGBA(0, gradientOut);
+let gradientError = 0;
+for (let at = 0; at < gradient.length; at += 4) for (let c = 0; c < 3; c += 1) gradientError += ((gradient[at + c] ?? 0) - (gradientOut[at + c] ?? 0)) ** 2;
+const gradientPsnr = 10 * Math.log10((255 * 255) / (gradientError / (64 * 64 * 3)));
+assert.ok(gradientPsnr > 36, `a smooth gradient keeps its colors (PSNR ${gradientPsnr.toFixed(1)} dB)`);
 
 function pdfStream(pdf: Uint8Array, token: string): Uint8Array {
   const needle = new TextEncoder().encode(token);

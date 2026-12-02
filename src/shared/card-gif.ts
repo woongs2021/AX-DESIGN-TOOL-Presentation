@@ -35,30 +35,80 @@ export function gifFrameDelays(durationSeconds: number, fps = GIF_FPS): number[]
   });
 }
 
-function cellColor(cell: number): number {
-  const red = ((cell >> 10) << 3) + 4;
-  const green = (((cell >> 5) & 31) << 3) + 4;
-  const blue = ((cell & 31) << 3) + 4;
-  return ((red & 255) << 16) | ((green & 255) << 8) | (blue & 255);
-}
+/** A median-cut box of 15-bit color cells: its pixel count, summed real colors, and the channel it spreads most along. */
+type ColorBox = { cells: number[]; count: number; red: number; green: number; blue: number; error: number; axis: 0 | 1 | 2 };
 
-function colorDistance(cell: number, other: number): number {
-  const left = cellColor(cell);
-  const right = cellColor(other);
-  let sum = 0;
-  for (let shift = 16; shift >= 0; shift -= 8) {
-    const delta = ((left >> shift) & 255) - ((right >> shift) & 255);
-    sum += delta * delta;
+const CELL_SHIFT = [10, 5, 0] as const;
+
+/** Totals a box. `error` is how far its cells' mean colors sit from the box mean (pixel-weighted), so the worst box splits first. */
+function colorBox(cells: number[], counts: Uint32Array, sums: Float64Array): ColorBox {
+  let count = 0;
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+  for (const cell of cells) {
+    count += counts[cell] ?? 0;
+    red += sums[cell * 3] ?? 0;
+    green += sums[cell * 3 + 1] ?? 0;
+    blue += sums[cell * 3 + 2] ?? 0;
   }
-  return sum;
+  const mean = [red / count, green / count, blue / count];
+  const spread = [0, 0, 0];
+  for (const cell of cells) {
+    const n = counts[cell] ?? 1;
+    for (let channel = 0; channel < 3; channel += 1) {
+      const delta = (sums[cell * 3 + channel] ?? 0) / n - (mean[channel] ?? 0);
+      spread[channel] = (spread[channel] ?? 0) + n * delta * delta;
+    }
+  }
+  const [r = 0, g = 0, b = 0] = spread;
+  const axis = r >= g && r >= b ? 0 : g >= b ? 1 : 2;
+  return { cells, count, red, green, blue, error: r + g + b, axis };
 }
 
-/** 256-color index. Index 0 is transparent when the frame has a clear pixel. */
+/** Splits a box at the pixel-weighted median of its widest channel. Null when its cells cannot be parted on it. */
+function splitBox(box: ColorBox, counts: Uint32Array, sums: Float64Array): [ColorBox, ColorBox] | null {
+  const shift = CELL_SHIFT[box.axis];
+  const buckets = new Float64Array(32);
+  for (const cell of box.cells) buckets[(cell >> shift) & 31] += counts[cell] ?? 0;
+  let seen = 0;
+  let cut = -1;
+  let last = -1;
+  for (let at = 0; at < 32; at += 1) {
+    if (!buckets[at]) continue;
+    if (cut < 0) {
+      seen += buckets[at] ?? 0;
+      if (seen * 2 >= box.count) cut = at;
+    }
+    last = at;
+  }
+  // Keep both halves filled: the median may be the box's last occupied step.
+  if (cut === last) {
+    cut = -1;
+    for (let at = last - 1; at >= 0; at -= 1) {
+      if (buckets[at]) {
+        cut = at;
+        break;
+      }
+    }
+  }
+  if (cut < 0) return null;
+  const low: number[] = [];
+  const high: number[] = [];
+  for (const cell of box.cells) (((cell >> shift) & 31) <= cut ? low : high).push(cell);
+  return [colorBox(low, counts, sums), colorBox(high, counts, sums)];
+}
+
+/**
+ * 256-color index by median cut: the colors are split into boxes where the picture has the most variety, and each box's
+ * color is the real mean of its pixels. Index 0 is transparent when the frame has a clear pixel.
+ */
 function indexFrame(pixels: Uint8ClampedArray, width: number, height: number): { indexed: Uint8Array; palette: number[]; transparent: number | null } {
   const count = width * height;
   if (pixels.length < count * 4) throw new Error("pixels");
-  const grid = 32;
-  const histogram = new Uint32Array(grid * grid * grid);
+  const counts = new Uint32Array(32 * 32 * 32);
+  const sums = new Float64Array(32 * 32 * 32 * 3);
+  const cellOf = new Uint16Array(count);
   let transparent = false;
   for (let index = 0; index < count; index += 1) {
     const offset = index * 4;
@@ -66,48 +116,45 @@ function indexFrame(pixels: Uint8ClampedArray, width: number, height: number): {
       transparent = true;
       continue;
     }
-    const red = (pixels[offset] ?? 0) >> 3;
-    const green = (pixels[offset + 1] ?? 0) >> 3;
-    const blue = (pixels[offset + 2] ?? 0) >> 3;
-    const cell = (red * grid + green) * grid + blue;
-    histogram[cell] = (histogram[cell] ?? 0) + 1;
+    const red = pixels[offset] ?? 0;
+    const green = pixels[offset + 1] ?? 0;
+    const blue = pixels[offset + 2] ?? 0;
+    const cell = ((red >> 3) << 10) | ((green >> 3) << 5) | (blue >> 3);
+    cellOf[index] = cell;
+    counts[cell] = (counts[cell] ?? 0) + 1;
+    sums[cell * 3] = (sums[cell * 3] ?? 0) + red;
+    sums[cell * 3 + 1] = (sums[cell * 3 + 1] ?? 0) + green;
+    sums[cell * 3 + 2] = (sums[cell * 3 + 2] ?? 0) + blue;
   }
   const used: number[] = [];
-  for (let cell = 0; cell < histogram.length; cell += 1) if ((histogram[cell] ?? 0) > 0) used.push(cell);
-  used.sort((a, b) => (histogram[b] ?? 0) - (histogram[a] ?? 0));
+  for (let cell = 0; cell < counts.length; cell += 1) if (counts[cell]) used.push(cell);
   const slots = transparent ? PALETTE_SIZE - 1 : PALETTE_SIZE;
-  const chosen = used.slice(0, slots);
-  if (chosen.length === 0) chosen.push(0);
-  const first = transparent ? 1 : 0;
-  const lookup = new Int16Array(histogram.length).fill(-1);
-  chosen.forEach((cell, index) => {
-    lookup[cell] = first + index;
-  });
-  for (const cell of used.slice(slots)) {
-    let best = chosen[0] ?? 0;
-    let score = Number.POSITIVE_INFINITY;
-    for (const candidate of chosen) {
-      const distance = colorDistance(cell, candidate);
-      if (distance < score) {
-        score = distance;
-        best = candidate;
-      }
+  const boxes = used.length ? [colorBox(used, counts, sums)] : [];
+  while (boxes.length < slots) {
+    let worst = -1;
+    for (let at = 0; at < boxes.length; at += 1) {
+      const box = boxes[at];
+      if (box && box.cells.length > 1 && box.error > 0 && (worst < 0 || box.error > (boxes[worst]?.error ?? 0))) worst = at;
     }
-    lookup[cell] = lookup[best] ?? first;
+    const halves = worst < 0 ? null : splitBox(boxes[worst]!, counts, sums);
+    if (!halves) break;
+    boxes.splice(worst, 1, ...halves);
   }
-  const palette = new Array<number>(PALETTE_SIZE).fill(cellColor(chosen[chosen.length - 1] ?? 0));
-  if (transparent) palette[0] = 0;
-  chosen.forEach((cell, index) => {
-    palette[first + index] = cellColor(cell);
+  const first = transparent ? 1 : 0;
+  const lookup = new Uint8Array(counts.length);
+  const palette = new Array<number>(PALETTE_SIZE).fill(0);
+  boxes.forEach((box, at) => {
+    const color = (Math.round(box.red / box.count) << 16) | (Math.round(box.green / box.count) << 8) | Math.round(box.blue / box.count);
+    palette[first + at] = color;
+    for (const cell of box.cells) lookup[cell] = first + at;
   });
+  const lastColor = palette[first + Math.max(0, boxes.length - 1)] ?? 0;
+  for (let at = first + boxes.length; at < PALETTE_SIZE; at += 1) palette[at] = lastColor;
+  if (transparent) palette[0] = 0;
   const indexed = new Uint8Array(count);
   for (let index = 0; index < count; index += 1) {
-    const offset = index * 4;
-    if ((pixels[offset + 3] ?? 0) < 128) continue;
-    const red = (pixels[offset] ?? 0) >> 3;
-    const green = (pixels[offset + 1] ?? 0) >> 3;
-    const blue = (pixels[offset + 2] ?? 0) >> 3;
-    indexed[index] = lookup[(red * grid + green) * grid + blue] ?? first;
+    if ((pixels[index * 4 + 3] ?? 0) < 128) continue;
+    indexed[index] = lookup[cellOf[index] ?? 0] ?? first;
   }
   return { indexed, palette, transparent: transparent ? 0 : null };
 }
