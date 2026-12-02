@@ -208,6 +208,12 @@
   gap: 6px;
 }
 
+.motions__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .motions__output {
   display: flex;
   align-items: center;

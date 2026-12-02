@@ -12,8 +12,7 @@ export type MotionSetup = { preset: MotionPreset; values: MotionValues; text: st
 /** A video carries its poster; a GIF has none (its middle frame is its still). */
 export type MotionVideo = { blob: Blob; poster: Blob | null; ext: "webm" | "mp4" | "gif"; type: string; seconds: number };
 
-/** GIF 복사 is 720 × 720 at 25 frames a second (4 centiseconds each), so a pass stays a few MB. */
-export const MOTION_GIF_SIZE = 720;
+/** GIF 복사 runs at 25 frames a second (4 centiseconds each). Its size is picked in Motions (MOTION_GIF_SIZES). */
 export const MOTION_GIF_FPS = 25;
 
 /** Loads the fonts the sentence is drawn in (기본 굵기 and 강조 굵기), so the layout measures the real letters. */
@@ -87,11 +86,10 @@ export async function encodeMotion(setup: MotionSetup, size: number, onProgress:
 }
 
 /**
- * One pass of the motion as a GIF (MOTION_GIF_SIZE, MOTION_GIF_FPS). A transparent background stays transparent, but
+ * One pass of the motion as a `size` × `size` GIF at MOTION_GIF_FPS. A transparent background stays transparent, but
  * a GIF pixel is either clear or solid, so soft edges are cut at half opacity. Null when cancelled.
  */
-export async function encodeMotionGif(setup: MotionSetup, onProgress: (done: number) => void, cancel: { on: boolean }): Promise<MotionVideo | null> {
-  const size = MOTION_GIF_SIZE;
+export async function encodeMotionGif(setup: MotionSetup, size: number, onProgress: (done: number) => void, cancel: { on: boolean }): Promise<MotionVideo | null> {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;

@@ -978,12 +978,12 @@
         "controlsWidth": 360,
         "layers": [
           {
-            "id": "layer-mx20bx40-n74wvy",
+            "id": "layer-mx5l8wd8-4ucf1z",
             "kind": "image",
-            "src": "pres:page-76f9bbdb-ab80-4dcc-93f1-932f9d21cdf1/motion-img-carousel-20261130-004155.gif",
-            "x": 783.5,
-            "y": -56.5,
-            "width": 2273,
+            "src": "pres:page-76f9bbdb-ab80-4dcc-93f1-932f9d21cdf1/motion-img-carousel-20261202-125044.gif",
+            "x": 680.5,
+            "y": -159.5,
+            "width": 2479,
             "radius": 12,
             "crop": null,
             "blend": "normal"
