@@ -78,6 +78,7 @@ export const kit = {
   fontFamily(id: string): string {
     if (id === "pretendard") return '"Pretendard Variable", Pretendard, system-ui, sans-serif';
     if (id === "roboto") return "Roboto, system-ui, sans-serif";
+    if (id === "serif") return '"Times New Roman", Times, serif';
     if (id.includes(",") || id.includes('"')) return id;
     return "Montserrat, system-ui, sans-serif";
   },

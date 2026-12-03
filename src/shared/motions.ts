@@ -134,7 +134,7 @@ const BACKGROUND = selectParam("background", "배경", [["transparent", "투명"
 const BACKGROUND_COLOR = colorParam("backgroundColor", "배경색", "#010102", { id: "background", is: "solid" });
 
 export const TYPO_PARAMS: readonly MotionParam[] = [
-  selectParam("font", "글꼴", [["montserrat", "Montserrat"], ["pretendard", "Pretendard"], ["roboto", "Roboto"]], "montserrat"),
+  selectParam("font", "글꼴", [["montserrat", "Montserrat"], ["pretendard", "Pretendard"], ["roboto", "Roboto"], ["serif", "Times New Roman"]], "montserrat"),
   rangeParam("weight", "기본 굵기", 100, 900, 100, 300),
   rangeParam("strongWeight", "강조 굵기", 100, 900, 100, 700),
   toggleParam("autoSize", "크기 자동", true),

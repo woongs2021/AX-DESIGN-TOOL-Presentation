@@ -1,4 +1,4 @@
-/** The Motions presets: 타이포그래피 10종 and 이미지 10종, in list order. */
+/** The Motions presets: 타이포그래피 11종 and 이미지 14종, in list order. */
 import type { MotionKind, MotionPreset } from "../shared/motions.ts";
 import { IMAGE_MOTIONS } from "./image.ts";
 import { TYPOGRAPHY_MOTIONS } from "./typography.ts";

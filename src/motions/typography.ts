@@ -1,5 +1,5 @@
 /**
- * Typography motions (타이포그래피 10종). Every draw, duration, and outro is self-contained: it uses only its
+ * Typography motions (타이포그래피 11종). Every draw, duration, and outro is self-contained: it uses only its
  * arguments, so code copy can paste its source as it is.
  */
 import { colorParam, rangeParam, selectParam, toggleParam, type MotionPreset } from "../shared/motions.ts";
@@ -670,4 +670,176 @@ const highlight: MotionPreset = {
   },
 };
 
-export const TYPOGRAPHY_MOTIONS: readonly MotionPreset[] = [progressiveBlur, eyeLens, shine, dotted, typewriter, scramble, wave, maskRise, glitch, highlight];
+/**
+ * presentation/effects-spec/01-text-color-bleed: a band runs down the text a line at a time. A line in it is drawn thicker
+ * and blurred: a bold bleed in the text's color at the band's ends, then colored bars that fade toward the background
+ * at its center (deep → vivid → pale on a light background, pale → vivid → deep on a dark one).
+ */
+const colorBleed: MotionPreset = {
+  id: "typo-color-bleed",
+  kind: "typography",
+  name: "컬러 번짐",
+  summary: "번짐 띠가 줄마다 위에서 아래로 지나가며 글자를 색 막대로 녹였다가 되돌린다",
+  timing: "cycle",
+  posterAt: 0.2,
+  defaults: { font: "montserrat", weight: 300, strongWeight: 700 },
+  strength: rangeParam("blur", "가운데 번짐", 0, 100, 1, 40, "%"),
+  params: [
+    rangeParam("band", "띠 길이", 3, 15, 2, 9, "줄"),
+    rangeParam("rate", "내려가는 속도", 1, 12, 0.1, 4.9, "줄/초"),
+    rangeParam("rest", "쉬는 시간", 0, 3, 0.1, 1.1, "초"),
+    toggleParam("stepped", "한 줄씩 끊어 이동", true),
+    rangeParam("stroke", "막대 두께", 10, 150, 1, 85, "%"),
+    rangeParam("flicker", "색 바뀌는 빈도", 0, 30, 1, 8, "회/초"),
+    rangeParam("passes", "한 주기 지나가는 횟수", 1, 3, 1, 1, "회"),
+    rangeParam("seed", "씨앗", 1, 999, 1, 7),
+  ],
+  duration: (input, kit) => {
+    const v = input.values;
+    const lines = input.text ? input.text.lines.length : 1;
+    const travel = lines + 2 * Math.floor(kit.num(v, "band", 9) / 2) + 1;
+    return (travel / kit.num(v, "rate", 4.9) + kit.num(v, "rest", 1.1)) * Math.max(1, Math.round(kit.num(v, "passes", 1)));
+  },
+  draw: (ctx, frame, kit) => {
+    const layout = frame.text;
+    if (!layout) return;
+    const v = frame.values;
+    const lines = layout.lines;
+    const lh = layout.lineHeight;
+    const reach = Math.floor(kit.num(v, "band", 9) / 2);
+    const rate = kit.num(v, "rate", 4.9);
+    const passes = Math.max(1, Math.round(kit.num(v, "passes", 1)));
+    const pass = frame.timeline.period / passes;
+    const round = Math.min(passes - 1, Math.floor(frame.t / pass));
+    const travel = lines.length + 2 * reach + 1;
+    // The band's center, in lines: from above the first line to below the last, one line a beat with a 100ms step.
+    const s = Math.max(0, frame.t - round * pass) * rate;
+    const moved = v.stepped ? Math.floor(s) + kit.ease("sine", (s - Math.floor(s)) / Math.min(1, 0.1 * rate)) : s;
+    const center = -(reach + 1) + Math.min(travel, moved);
+    const rgb = (color: string) => {
+      const n = parseInt(/^#?([0-9a-f]{6})$/i.exec(color)?.[1] ?? "111111", 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    // Color families measured from the reference, deep → vivid → pale, in hue order: forest, olive, wine, plum, violet, ocean.
+    const families = [
+      ["#0B660D", "#2CAF15", "#BFF2B0"],
+      ["#4F5602", "#AA8117", "#F2E3A0"],
+      ["#4A050A", "#99091C", "#EB72AB"],
+      ["#380138", "#98085E", "#F3B6D6"],
+      ["#0B0930", "#42058B", "#C9B6F2"],
+      ["#04187E", "#035B77", "#44B8B2"],
+    ].map((family) => family.map(rgb));
+    // Every pass shuffles: four of the six families, in runs of two to four lines that share one (as in the reference).
+    const random = kit.rng(kit.num(v, "seed", 7) * 7919 + round * 104729 + 1);
+    const order = [0, 1, 2, 3, 4, 5];
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const picks = order.slice(0, 4);
+    const familyOf: number[] = [];
+    let at = Math.floor(random() * picks.length);
+    let run = 0;
+    for (let i = 0; i < lines.length; i += 1) {
+      if (run <= 0) {
+        if (i > 0) at = (at + 1 + Math.floor(random() * (picks.length - 1))) % picks.length;
+        run = 2 + Math.floor(random() * 3);
+      }
+      familyOf.push(picks[at]);
+      run -= 1;
+    }
+    // Bars glide from one family to the next in hue order, `flicker` times a second; 0 keeps them for the pass.
+    const phase = frame.t * kit.num(v, "flicker", 8);
+    const turn = Math.floor(phase);
+    const glide = phase - turn;
+    const tone = (line: number, role: number) => {
+      const from = families[(familyOf[line] + turn) % families.length][role];
+      const to = families[(familyOf[line] + turn + 1) % families.length][role];
+      return from.map((n, k) => kit.lerp(n, to[k], glide));
+    };
+    const ink = String(v.color);
+    const inkRgb = rgb(ink);
+    // Light text sits on a dark background (dark mode): the bars then run pale → vivid → deep toward the center.
+    const dark = (0.2126 * inkRgb[0] + 0.7152 * inkRgb[1] + 0.0722 * inkRgb[2]) / 255 > 0.5;
+    const bar = (kit.num(v, "stroke", 85) / 100) * lh;
+    const blur = (kit.num(v, "blur", 40) / 100) * lh;
+    const bleed = lh * 0.2;
+    type Look = { stroke: number; blur: number; alpha: number; widen: number; color: number[] };
+    // Line `index`, `step` lines from the center: the edge line bleeds in the text's color, the bars fade toward the background.
+    const look = (step: number, index: number): Look => {
+      if (step > reach) return { stroke: 0, blur: 0, alpha: 1, widen: 1, color: inkRgb };
+      if (step === reach) return { stroke: bleed, blur: blur * 0.07, alpha: 1, widen: 1, color: inkRgb };
+      const d = (step / reach) * 0.85;
+      if (d > 0.55) return { stroke: bar, blur: blur * 0.12, alpha: 1, widen: 1, color: tone(index, dark ? 2 : 0) };
+      if (d > 0.25) return { stroke: bar, blur: blur * 0.22, alpha: 0.95, widen: 1, color: tone(index, 1) };
+      const middle = 1 - d / 0.25;
+      return { stroke: bar, blur: blur * kit.lerp(0.65, 1, middle), alpha: kit.lerp(0.8, 0.55, middle), widen: kit.lerp(1.03, 1.06, middle), color: tone(index, dark ? 0 : 2) };
+    };
+    const pad = lh * 1.5;
+    const filter = kit.canFilter(ctx);
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    lines.forEach((line, i) => {
+      const chars = layout.chars.filter((c) => c.line === i);
+      const dist = Math.abs(i - center);
+      const near = Math.floor(dist);
+      if (near > reach) {
+        // Outside the band the line is the text as it is.
+        ctx.fillStyle = ink;
+        for (const c of chars) {
+          ctx.font = kit.font(v, layout.size, c.strong);
+          ctx.fillText(c.ch, c.x, c.y);
+        }
+        return;
+      }
+      const a = look(near, i);
+      const b = look(near + 1, i);
+      const f = dist - near;
+      const color = `rgb(${a.color.map((n, k) => Math.round(kit.lerp(n, b.color[k], f))).join(",")})`;
+      const stroke = kit.lerp(a.stroke, b.stroke, f);
+      const widen = kit.lerp(a.widen, b.widen, f);
+      const px = kit.lerp(a.blur, b.blur, f) * frame.scale;
+      // The line, thickened until its letters merge, on a strip of its own; blurred as a whole when drawn.
+      const g = kit.canvas(frame, "bleed:strip", 1080 * frame.scale, (lh + pad * 2) * frame.scale);
+      g.setTransform(frame.scale, 0, 0, frame.scale, 0, -(line.top - pad) * frame.scale);
+      g.fillStyle = color;
+      g.strokeStyle = color;
+      g.lineWidth = stroke;
+      g.lineJoin = "round";
+      g.textAlign = "left";
+      g.textBaseline = "alphabetic";
+      for (const c of chars) {
+        g.font = kit.font(v, layout.size, c.strong);
+        if (stroke > 0.01) g.strokeText(c.ch, c.x, c.y);
+        g.fillText(c.ch, c.x, c.y);
+      }
+      // A stroke this thick leaves small holes, so a bar also gets a pill under its letters, growing in from the bleed.
+      const core = bar > bleed ? kit.clamp((stroke - bleed) / (bar - bleed)) : 0;
+      if (core > 0) {
+        const capHeight = layout.size * 0.68;
+        const halfW = (line.w / 2 + stroke / 2) * core;
+        const halfH = (capHeight / 2 + stroke / 2) * core;
+        kit.roundRect(g, line.x + line.w / 2 - halfW, line.y - capHeight / 2 - halfH, halfW * 2, halfH * 2, halfH);
+        g.fill();
+      }
+      const cx = (line.x + line.w / 2) * frame.scale;
+      ctx.save();
+      ctx.setTransform(widen, 0, 0, 1, cx * (1 - widen), 0);
+      ctx.globalAlpha = kit.lerp(a.alpha, b.alpha, f);
+      const top = (line.top - pad) * frame.scale;
+      if (px <= 0.05) ctx.drawImage(g.canvas, 0, top);
+      else if (filter) {
+        ctx.filter = `blur(${px}px)`;
+        ctx.drawImage(g.canvas, 0, top);
+      } else {
+        ctx.shadowColor = color;
+        ctx.shadowBlur = px * 2;
+        ctx.shadowOffsetX = 20000 * widen;
+        ctx.drawImage(g.canvas, -20000, top);
+      }
+      ctx.restore();
+    });
+  },
+};
+
+export const TYPOGRAPHY_MOTIONS: readonly MotionPreset[] = [progressiveBlur, eyeLens, shine, dotted, typewriter, scramble, wave, maskRise, glitch, highlight, colorBleed];

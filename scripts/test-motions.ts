@@ -81,10 +81,10 @@ Object.assign(globalThis, { document: { createElement: () => mockCanvas() } });
 const images = [0, 1, 2, 3].map((i) => ({ naturalWidth: 1200 + i * 100, naturalHeight: 900 }) as unknown as CanvasImageSource);
 
 /* ---------- registry and schema ---------- */
-assert.equal(MOTION_PRESETS.length, 20);
-assert.equal(new Set(MOTION_PRESETS.map((preset) => preset.id)).size, 20);
-assert.equal(motionPresetsOf("typography").length, 10);
-assert.equal(motionPresetsOf("image").length, 10);
+assert.equal(MOTION_PRESETS.length, 25);
+assert.equal(new Set(MOTION_PRESETS.map((preset) => preset.id)).size, 25);
+assert.equal(motionPresetsOf("typography").length, 11);
+assert.equal(motionPresetsOf("image").length, 14);
 assert.equal(findMotionPreset("typo-eye-lens")?.name, "볼록 렌즈");
 assert.equal(findMotionPreset("nope"), undefined);
 for (const preset of MOTION_PRESETS) {

@@ -190,7 +190,7 @@ export function renderMotions(view: MotionsView): string {
           <label for="motion-text">문장</label>
           <input type="text" id="motion-text" class="studio__control" maxlength="${MOTION_TEXT_MAX}" value="${escapeHtml(memory.text)}" placeholder="${escapeHtml(defaultSentence())}" spellcheck="false" autocomplete="off" />
           <p class="motion-field__hint">타이핑하는 대로 프리뷰에 반영됩니다. 비워 두면 기본 문장을 씁니다.</p>
-          <p class="motion-field__hint" id="motion-font-hint"${fontHintShown(text, values) ? "" : " hidden"}>한글이 있으면 글꼴은 Pretendard를 권장합니다. Montserrat·Roboto에는 한글이 없어 시스템 글꼴로 그립니다.</p>
+          <p class="motion-field__hint" id="motion-font-hint"${fontHintShown(text, values) ? "" : " hidden"}>한글이 있으면 글꼴은 Pretendard를 권장합니다. Montserrat·Roboto·Times New Roman에는 한글이 없어 시스템 글꼴로 그립니다.</p>
         </div>
         <div class="studio__field motion-field motion-field--words">
           <span id="motion-words-label">강조 단어</span>
