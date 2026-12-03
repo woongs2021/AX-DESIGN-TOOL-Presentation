@@ -76,12 +76,15 @@ const eyeLens: MotionPreset = {
     const midY = box.y + box.h / 2;
     const turn = Math.PI * 2 * u;
     const path = String(v.path);
+    // The whole lens, rim included, stays inside the square: past its edge Motions and a layer's square cut it off.
+    const edge = Math.min(R + 6, 540);
+    const inside = (value: number) => kit.clamp(value, edge, 1080 - edge);
     let cx = 540;
     let cy = midY;
     if (path === "ltr") {
-      cx = kit.lerp(box.x - R, box.x + box.w + R, u);
+      cx = kit.lerp(inside(box.x - R), inside(box.x + box.w + R), u);
     } else if (path === "pingpong") {
-      cx = kit.lerp(box.x + R * 0.25, box.x + box.w - R * 0.25, 0.5 - 0.5 * Math.cos(turn));
+      cx = kit.lerp(inside(box.x + R * 0.25), inside(box.x + box.w - R * 0.25), 0.5 - 0.5 * Math.cos(turn));
       cy = midY + Math.sin(turn * 2) * box.h * 0.18;
     } else if (path === "circle") {
       cx = 540 + Math.cos(turn) * Math.max(box.w / 2 - R * 0.3, 60);
@@ -90,6 +93,8 @@ const eyeLens: MotionPreset = {
       cx = 540 + Math.sin(turn) * Math.max(box.w / 2 - R * 0.2, 60);
       cy = midY + Math.sin(turn * 2) * Math.max(box.h / 2, 80);
     }
+    cx = inside(cx);
+    cy = inside(cy);
     kit.lensBlit(ctx, frame, base, cx, cy, R, kit.num(v, "zoom", 1.8), kit.num(v, "soft") / 100, kit.num(v, "aberration") / 100);
     const rim = String(v.rim);
     if (rim === "glass") {
