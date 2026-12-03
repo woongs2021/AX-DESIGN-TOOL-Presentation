@@ -34,6 +34,8 @@ import { MOTION_PRESETS, findMotionPreset, motionPresetsOf } from "../src/motion
 
 /* ---------- a canvas that records instead of drawing ---------- */
 let drawCalls = 0;
+/** Every arc drawn (x, y, radius), for checks on where a preset draws. */
+const arcs: [number, number, number][] = [];
 const fontsSet = new Set<string>();
 const DRAWS = new Set(["fillText", "strokeText", "drawImage", "fill", "stroke", "fillRect", "putImageData"]);
 type Mock = Record<string | symbol, unknown>;
@@ -53,6 +55,7 @@ function mockContext(canvas: { width: number; height: number }): CanvasRendering
         };
       }
       return (...args: unknown[]) => {
+        if (key === "arc") arcs.push([Number(args[0]), Number(args[1]), Number(args[2])]);
         if (typeof key === "string" && DRAWS.has(key)) {
           drawCalls += 1;
           for (const value of args) if (typeof value === "number") assert.ok(Number.isFinite(value), `${String(key)} got a non-finite number`);
@@ -227,6 +230,24 @@ for (const preset of MOTION_PRESETS) {
   const size = /([\d.]+)px/;
   const weightsSet = new Set([...fontsSet].filter((font) => size.test(font)).map((font) => Number(font.split(" ")[0])));
   assert.ok(weightsSet.has(Number(values.weight)) && weightsSet.has(Number(values.strongWeight)), `${preset.id} draws thin and bold words: ${[...weightsSet]}`);
+}
+
+/* ---------- 볼록 렌즈 stays whole inside its square ---------- */
+// At the last letter the lens used to run past the square's edge, so Motions and a layer motion cut it off.
+for (const path of ["ltr", "pingpong", "circle", "eight"]) {
+  for (const lensSize of [30, 80]) {
+    const values = { ...defaultMotionValues(lens), path, lens: lensSize, rim: "glass" };
+    const R = (lensSize / 100) * 540;
+    const ctx = mockCanvas(540, 540).getContext("2d") as CanvasRenderingContext2D;
+    const prepared = kit.prepare(lens, values, MOTION_DEFAULT_TEXT, [], [...MOTION_DEFAULT_STRONG]);
+    arcs.length = 0;
+    for (let at = 0; at <= 60; at += 1) kit.renderFrame(ctx, lens, values, prepared, (prepared.timeline.total * at) / 60, new Map());
+    const rims = arcs.filter(([, , radius]) => Math.abs(radius - R) < 1e-6);
+    assert.ok(rims.length > 0, `${path} ${lensSize}% draws its rim`);
+    for (const [x, y] of rims) {
+      assert.ok(x - R >= 0 && x + R <= 1080 && y - R >= 0 && y + R <= 1080, `${path} lens ${lensSize}% at (${x.toFixed(0)}, ${y.toFixed(0)}) stays inside the square`);
+    }
+  }
 }
 
 /* ---------- code copy runs from its own source ---------- */
