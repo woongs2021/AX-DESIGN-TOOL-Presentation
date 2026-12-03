@@ -1,10 +1,10 @@
 /**
  * Projects tab: every presentation as a thumbnail card (grid) or a row (list).
- * A card opens its project in the Presentation tab. ⋯ or a right click offers open, rename, duplicate, and delete.
+ * A card opens its project in the Presentation tab. ⋯ or a right click offers open, 상세 설명, rename, duplicate, and delete.
  */
 import type { ConferenceIndex } from "../shared/conference.ts";
 import { pageTitle, type PresentationTone } from "../shared/presentation.ts";
-import { cleanTitle, relativeTime, shortDate, sortProjects, type ProjectSort, type ProjectView } from "../shared/projects.ts";
+import { cleanTitle, DESCRIPTION_MAX, relativeTime, shortDate, sortProjects, TITLE_MAX, type ProjectSort, type ProjectView } from "../shared/projects.ts";
 import {
   createProject,
   deleteProject,
@@ -15,6 +15,7 @@ import {
   projectsOnDisk,
   readProjectsView,
   renameProject,
+  saveProjectDetails,
   writeProjectsView,
   type Project,
 } from "../projects-store.ts";
@@ -23,8 +24,9 @@ import { hrefFor } from "../router.ts";
 import { cardPage, dropProjectThumb, knownThumb, projectThumb } from "./project-thumbs.ts";
 
 const SORT_LABEL: Record<ProjectSort, string> = { updated: "최근 수정", title: "이름", created: "만든 날짜" };
-const MENU: { action: "open" | "rename" | "duplicate" | "delete"; label: string }[] = [
+const MENU: { action: "open" | "details" | "rename" | "duplicate" | "delete"; label: string }[] = [
   { action: "open", label: "열기" },
+  { action: "details", label: "상세 설명" },
   { action: "rename", label: "제목 바꾸기" },
   { action: "duplicate", label: "복제" },
   { action: "delete", label: "삭제" },
@@ -291,12 +293,95 @@ export function bindProjects(root: HTMLElement, { index, tone, onChange }: Bind)
     input.select();
   }
 
-  bindMenu(section, { open, rename, duplicate: (project) => void duplicate(project), remove: (project) => void remove(project) });
+  bindMenu(section, {
+    open,
+    details: (project) => openDetails(project, onChange),
+    rename,
+    duplicate: (project) => void duplicate(project),
+    remove: (project) => void remove(project),
+  });
   paintThumbs(section, index, tone);
+}
+
+/** 상세 설명: the project's folder (read only), its title, and a short description, saved together. */
+function openDetails(project: Project, onSaved: () => void): void {
+  if (document.querySelector(".project-details")) return;
+  const { dir, title, description } = project.meta;
+  const folder = project.origin === "browser" ? "폴더 없음 · 이 브라우저에만 저장됨" : `presentation/${dir}`;
+  const hint = project.origin === "disk" ? "" : `<p class="project-details__hint">배포 사이트에서 바꾼 제목과 설명은 이 브라우저에만 저장됩니다.</p>`;
+  const backdrop = document.createElement("div");
+  backdrop.className = "confirm-backdrop";
+  backdrop.innerHTML = `
+    <form class="confirm-dialog project-details" role="dialog" aria-modal="true" aria-labelledby="project-details-title" novalidate>
+      <h2 class="project-details__title" id="project-details-title">상세 설명</h2>
+      <div class="project-details__field">
+        <span>프로젝트 폴더</span>
+        <p class="project-details__folder">${escapeHtml(folder)}</p>
+      </div>
+      <label class="project-details__field">
+        <span>제목</span>
+        <input class="studio__control" name="title" maxlength="${TITLE_MAX}" value="${escapeHtml(title)}" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="project-details__field">
+        <span>간단한 설명</span>
+        <textarea class="studio__control studio__control--area" name="description" maxlength="${DESCRIPTION_MAX}" rows="4" placeholder="어떤 발표인지 한두 줄로 적어 두세요.">${escapeHtml(description ?? "")}</textarea>
+      </label>
+      ${hint}
+      <div class="confirm-dialog__actions">
+        <button type="button" class="button button--secondary" data-details="cancel">취소</button>
+        <button type="submit" class="button">저장</button>
+      </div>
+    </form>`;
+  const form = backdrop.querySelector<HTMLFormElement>("form");
+  const titleInput = backdrop.querySelector<HTMLInputElement>("input[name='title']");
+  const area = backdrop.querySelector<HTMLTextAreaElement>("textarea[name='description']");
+  if (!form || !titleInput || !area) return;
+  const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  let saving = false;
+  const close = () => {
+    backdrop.remove();
+    previous?.focus({ preventScroll: true });
+  };
+  backdrop.addEventListener("click", (event) => {
+    if (event.target === backdrop) close();
+  });
+  // Keys stay in the dialog (the editor listens on the document); Escape closes it.
+  form.addEventListener("keydown", (event) => {
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  });
+  backdrop.querySelector("[data-details='cancel']")?.addEventListener("click", close);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (saving) return;
+    if (!cleanTitle(titleInput.value)) {
+      showToast("제목을 입력해 주세요.");
+      titleInput.focus();
+      return;
+    }
+    saving = true;
+    void saveProjectDetails(project, titleInput.value, area.value).then((ok) => {
+      saving = false;
+      if (!ok) {
+        showToast("상세 설명을 저장하지 못했습니다.");
+        return;
+      }
+      close();
+      onSaved();
+      showToast("저장했습니다.");
+    });
+  });
+  document.body.append(backdrop);
+  area.focus();
+  area.setSelectionRange(area.value.length, area.value.length);
 }
 
 type MenuActions = {
   open: (id: string) => void;
+  details: (project: Project) => void;
   rename: (id: string) => void;
   duplicate: (project: Project) => void;
   remove: (project: Project) => void;
@@ -376,6 +461,7 @@ function bindMenu(section: HTMLElement, actions: MenuActions): void {
     close();
     const action = button.dataset.menuAction;
     if (action === "open") actions.open(project.meta.id);
+    else if (action === "details") actions.details(project);
     else if (action === "rename") actions.rename(project.meta.id);
     else if (action === "duplicate") actions.duplicate(project);
     else if (action === "delete") actions.remove(project);
