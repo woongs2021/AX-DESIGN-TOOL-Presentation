@@ -20,6 +20,7 @@ import {
   type PresentationTone,
 } from "./shared/presentation.ts";
 import {
+  cleanDescription,
   cleanTitle,
   copyTitle,
   isProjectId,
@@ -56,7 +57,7 @@ export type Project = {
   thumbnailSource: string | null;
 };
 
-type MetaEdit = { title?: string; thumbnailPageId?: string | null; typePages?: ProjectTypePages; updatedAt?: string };
+type MetaEdit = { title?: string; description?: string; thumbnailPageId?: string | null; typePages?: ProjectTypePages; updatedAt?: string };
 type BrowserProject = ProjectMeta & { media: string };
 /** What ax-projects holds. */
 type BrowserRecord = {
@@ -141,6 +142,11 @@ function withEdits(project: Project, edit: MetaEdit | undefined): Project {
   if (project.origin === "build") {
     const title = cleanTitle(edit.title);
     if (title) meta.title = title;
+    if (edit.description !== undefined) {
+      const description = cleanDescription(edit.description);
+      if (description) meta.description = description;
+      else delete meta.description;
+    }
     if (edit.thumbnailPageId !== undefined) meta.thumbnailPageId = edit.thumbnailPageId;
     if (edit.typePages !== undefined) meta.typePages = edit.typePages;
   }
@@ -322,6 +328,33 @@ export async function renameProject(project: Project, raw: string): Promise<bool
     else record.edits[id] = { ...record.edits[id], title };
   });
   if (saved) project.meta.title = title;
+  return saved;
+}
+
+/** 상세 설명: the title and the short description, saved together. False when the title is empty or they could not be saved. */
+export async function saveProjectDetails(project: Project, rawTitle: string, rawDescription: string): Promise<boolean> {
+  const title = cleanTitle(rawTitle);
+  if (!title) return false;
+  const description = cleanDescription(rawDescription);
+  if (title === project.meta.title && description === (project.meta.description ?? "")) return true;
+  const id = project.meta.id;
+  if (project.origin === "disk") {
+    const item = await post({ action: "details", id, title, description });
+    if (item === undefined) return false;
+    applyListed(project, item);
+    return true;
+  }
+  const apply = (meta: ProjectMeta) => {
+    meta.title = title;
+    if (description) meta.description = description;
+    else delete meta.description;
+  };
+  const saved = editRecord((record) => {
+    const created = record.created.find((item) => item.id === id);
+    if (created) apply(created);
+    else record.edits[id] = { ...record.edits[id], title, description };
+  });
+  if (saved) apply(project.meta);
   return saved;
 }
 

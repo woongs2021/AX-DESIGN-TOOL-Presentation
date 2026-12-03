@@ -10,6 +10,8 @@ export type ProjectMeta = {
   /** Folder under presentation/, "project 1". Stays the same when the title changes. */
   dir: string;
   title: string;
+  /** 상세 설명: a short note on what the project is. Left out when empty. */
+  description?: string;
   /** Page shown on the project card. Null, or a page that is gone, means page 1. */
   thumbnailPageId: string | null;
   /** This project's own 유형 1·2·3: the pages its type samples show and new typed pages copy. A type left out, or a page that is gone, uses the shared template. */
@@ -45,6 +47,7 @@ export const PROJECTS_ROUTE = "/__projects";
 export const NEW_PROJECT_TITLE = "새 프로젝트";
 export const NEW_PROJECT_PAGES = 5;
 export const TITLE_MAX = 80;
+export const DESCRIPTION_MAX = 300;
 
 const ID = /^project-[A-Za-z0-9-]{1,64}$/;
 const DIR = /^project ([1-9]\d{0,5})$/;
@@ -75,6 +78,19 @@ export function cleanTitle(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const title = raw.replace(/\s+/g, " ").trim().slice(0, TITLE_MAX).trim();
   return title || null;
+}
+
+/** A description as typed: each line trimmed, at most one empty line in a row, cut to DESCRIPTION_MAX letters. Empty when there is none. */
+export function cleanDescription(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const text = raw
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+  return [...text].slice(0, DESCRIPTION_MAX).join("").trim();
 }
 
 /** `base`, or `base 2`, `base 3`, … when that title is taken. */
@@ -150,10 +166,12 @@ export function parseProjectMeta(raw: unknown, dir: string): ProjectMeta | null 
   if (!isProjectId(value.id) || !title) return null;
   const createdAt = isoOr(value.createdAt, new Date(0).toISOString());
   const typePages = parseTypePages(value.typePages);
+  const description = cleanDescription(value.description);
   return {
     id: value.id,
     dir,
     title,
+    ...(description ? { description } : {}),
     thumbnailPageId: typeof value.thumbnailPageId === "string" && value.thumbnailPageId ? value.thumbnailPageId : null,
     ...(Object.keys(typePages).length ? { typePages } : {}),
     createdAt,
@@ -162,6 +180,6 @@ export function parseProjectMeta(raw: unknown, dir: string): ProjectMeta | null 
 }
 
 /** What project.json holds: the meta without the folder name. */
-export function storedProjectMeta({ id, title, thumbnailPageId, typePages, createdAt, updatedAt }: ProjectMeta) {
-  return { id, title, thumbnailPageId, ...(typePages && Object.keys(typePages).length ? { typePages } : {}), createdAt, updatedAt };
+export function storedProjectMeta({ id, title, description, thumbnailPageId, typePages, createdAt, updatedAt }: ProjectMeta) {
+  return { id, title, ...(description ? { description } : {}), thumbnailPageId, ...(typePages && Object.keys(typePages).length ? { typePages } : {}), createdAt, updatedAt };
 }

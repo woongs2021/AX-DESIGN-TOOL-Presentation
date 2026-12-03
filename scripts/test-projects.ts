@@ -7,8 +7,10 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
+  cleanDescription,
   cleanTitle,
   copyTitle,
+  DESCRIPTION_MAX,
   isProjectDir,
   isProjectId,
   newProjectPages,
@@ -175,6 +177,11 @@ assert.equal(storeModule.projectDeck(p1, "dark").pages.length, 18, "the copy is 
 
 assert.equal(await storeModule.renameProject(p1, "   "), false);
 assert.equal(await storeModule.renameProject(p1, "브라우저 제목"), true);
+// 상세 설명 on the deployed site: title and description stay in this browser, for a built project and one made here.
+assert.equal(await storeModule.saveProjectDetails(p1, " ", "설명"), false, "the title is needed");
+assert.equal(await storeModule.saveProjectDetails(p1, "브라우저 제목", "  빌드된 덱의 설명  "), true);
+assert.equal(p1.meta.description, "빌드된 덱의 설명");
+assert.equal(await storeModule.saveProjectDetails(second!, "새 프로젝트 2", "이 브라우저 덱"), true);
 assert.equal(await storeModule.setThumbnailPage(made, storeModule.projectDeck(made, "dark").pages[2]!.id), true);
 const before = made.meta.updatedAt;
 await new Promise((resolve) => setTimeout(resolve, 5));
@@ -192,6 +199,10 @@ storeModule.writeProjectsView({ sort: "title", view: "list" });
 assert.equal(await storeModule.loadProjects(built), true);
 assert.deepEqual(ids().sort(), [copy.meta.id, made.meta.id, "project-1", second!.meta.id].sort());
 assert.equal(storeModule.findProject("project-1")?.meta.title, "브라우저 제목");
+assert.equal(storeModule.findProject("project-1")?.meta.description, "빌드된 덱의 설명", "a built project's description is kept");
+assert.equal(storeModule.findProject(second!.meta.id)?.meta.description, "이 브라우저 덱", "so is a browser project's");
+assert.equal(await storeModule.saveProjectDetails(storeModule.findProject(second!.meta.id)!, "새 프로젝트 2", " "), true);
+assert.equal(storeModule.findProject(second!.meta.id)?.meta.description, undefined, "an empty description clears it");
 assert.equal(storeModule.findProject("project-1")?.thumbnailSource, null, "thumbnail.webp still shows the built page");
 const reloaded = storeModule.findProject(made.meta.id)!;
 assert.equal(reloaded.meta.thumbnailPageId, madeDeck.pages[2]!.id);
@@ -246,6 +257,12 @@ try {
   assert.equal(JSON.parse(readFileSync(join("presentation", "project 3", "pages", "page 1", "page.json"), "utf8")).id, one.pages[0]!.id);
 
   assert.equal(applyProjectAction({ action: "rename", id: copied.id, title: "바뀐 제목" })?.title, "바뀐 제목");
+  // 상세 설명 writes the title and the description into project.json; an empty description leaves the key out.
+  const described = applyProjectAction({ action: "details", id: copied.id, title: " 상세 제목 ", description: "제주 발표\n\n\n\n패키지 디자인" })!;
+  assert.deepEqual([described.title, described.description], ["상세 제목", "제주 발표\n\n패키지 디자인"]);
+  assert.equal(JSON.parse(readFileSync(join("presentation", "project 3", "project.json"), "utf8")).description, "제주 발표\n\n패키지 디자인");
+  applyProjectAction({ action: "details", id: copied.id, title: "바뀐 제목", description: "" });
+  assert.equal("description" in JSON.parse(readFileSync(join("presentation", "project 3", "project.json"), "utf8")), false);
   assert.equal(applyProjectAction({ action: "thumbnail-page", id: copied.id, pageId: one.pages[0]!.id })?.thumbnailPageId, one.pages[0]!.id);
   assert.equal(listProjects().find((item) => item.id === copied.id)?.dir, "project 3", "the folder keeps its name");
 
@@ -254,6 +271,8 @@ try {
     { action: "delete", id: "project 1" },
     { action: "delete", id: "project-nope" },
     { action: "rename", id: copied.id, title: " " },
+    { action: "details", id: copied.id, title: " ", description: "x" },
+    { action: "details", id: copied.id, title: "x", description: 3 },
     { action: "deck", id: copied.id, deck: { pages: [] } },
     { action: "thumbnail", id: copied.id, image: "data:image/png;base64,AA" },
     { action: "duplicate", source: "project-nope", title: "x", deck: storedDeck(newProjectPages("dark")) },
@@ -288,4 +307,15 @@ assert.equal(hrefFor({ name: "projects" }), "#/projects");
   assert.equal(parseProjectMeta(PROJECT_1, "project 1")?.typePages, undefined);
 }
 
-console.log("OK: project model, new project, thumbnail page, type pages, sort, relative time, titles, migration, browser store, dev server folders, and routes");
+{
+  // 상세 설명: a short description in project.json, only when there is one.
+  assert.equal(cleanDescription("  첫 줄  \r\n  둘째   줄 \n\n\n\n끝 "), "첫 줄\n둘째 줄\n\n끝");
+  assert.equal(cleanDescription(3), "");
+  assert.equal(Array.from(cleanDescription("가".repeat(500))).length, DESCRIPTION_MAX);
+  const described = parseProjectMeta({ ...PROJECT_1, description: " 연말행사 발표 " }, "project 1");
+  assert.equal(described?.description, "연말행사 발표");
+  assert.deepEqual(Object.keys(storedProjectMeta(described!)), ["id", "title", "description", "thumbnailPageId", "createdAt", "updatedAt"]);
+  assert.equal(parseProjectMeta({ ...PROJECT_1, description: "   " }, "project 1")?.description, undefined);
+}
+
+console.log("OK: project model, new project, thumbnail page, type pages, 상세 설명, sort, relative time, titles, migration, browser store, dev server folders, and routes");

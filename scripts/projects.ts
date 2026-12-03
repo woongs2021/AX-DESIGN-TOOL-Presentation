@@ -1,6 +1,6 @@
 /**
  * Projects on disk: presentation/project N/ with project.json, deck.json, thumbnail.webp, and pages/.
- * GET /__projects lists them with their decks. POST /__projects creates, duplicates, renames, and deletes them,
+ * GET /__projects lists them with their decks. POST /__projects creates, duplicates, renames, describes, and deletes them,
  * and writes the thumbnail page, the thumbnail image, and the deck (기본값 세팅). Localhost dev server only.
  */
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -9,6 +9,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Plugin } from "vite";
 import { pageAssetKeys, readStoredDeck, storedDeck } from "../src/shared/presentation.ts";
 import {
+  cleanDescription,
   cleanTitle,
   isProjectDir,
   isProjectId,
@@ -33,6 +34,7 @@ type Action =
   | { action: "create"; title?: unknown; deck?: unknown }
   | { action: "duplicate"; source?: unknown; title?: unknown; deck?: unknown }
   | { action: "rename"; id?: unknown; title?: unknown }
+  | { action: "details"; id?: unknown; title?: unknown; description?: unknown }
   | { action: "delete"; id?: unknown }
   | { action: "thumbnail-page"; id?: unknown; pageId?: unknown }
   | { action: "type-page"; id?: unknown; type?: unknown; pageId?: unknown }
@@ -154,6 +156,12 @@ export function applyProjectAction(body: Action): ListedProject | null {
     const title = cleanTitle(body.title);
     if (!title) throw new BadRequest("title");
     writeMeta(dir, { ...meta, title });
+  } else if (body.action === "details") {
+    // 상세 설명: the title and the description together. An empty description leaves it out of project.json.
+    const title = cleanTitle(body.title);
+    if (!title) throw new BadRequest("title");
+    if (typeof body.description !== "string") throw new BadRequest("description");
+    writeMeta(dir, { ...meta, title, description: cleanDescription(body.description) });
   } else if (body.action === "delete") {
     // Only presentation/project N/ itself, never a parent or a sibling.
     if (!isProjectDir(basename(dir)) || !inside(projectsRoot(), dir) || dir === projectsRoot()) throw new BadRequest("dir");

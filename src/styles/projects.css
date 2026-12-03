@@ -454,3 +454,41 @@
     max-width: 20vw;
   }
 }
+
+/* 상세 설명 dialog */
+.project-details {
+  display: grid;
+  gap: 16px;
+}
+
+.project-details__title {
+  margin: 0 0 4px;
+  color: var(--fg);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.project-details__field {
+  display: grid;
+  gap: 8px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.project-details__folder {
+  margin: 0;
+  color: var(--fg);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.project-details__hint {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.project-details .confirm-dialog__actions {
+  margin-top: 4px;
+}
