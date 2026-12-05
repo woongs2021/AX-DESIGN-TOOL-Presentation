@@ -797,6 +797,66 @@
       }
     },
     {
+      "id": "page-f7e3c8fb-1a18-4e71-b0b0-90fc08e94d09",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mx1peqwp-8as921",
+            "kind": "image",
+            "src": "pres:page-f7e3c8fb-1a18-4e71-b0b0-90fc08e94d09/image.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-44adc6a2-4514-4bf4-8660-91b988631e47",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mx1pf0nn-7t0mos",
+            "kind": "image",
+            "src": "pres:page-44adc6a2-4514-4bf4-8660-91b988631e47/image.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
       "id": "page-6c4a141a-9559-4df5-9614-465a2d7ca0d9",
       "type": 1,
       "tone": null,
@@ -2017,66 +2077,6 @@
       }
     },
     {
-      "id": "page-f7e3c8fb-1a18-4e71-b0b0-90fc08e94d09",
-      "type": 1,
-      "tone": null,
-      "role": "content",
-      "state": {
-        "presetId": "conf-slide",
-        "cardWidth": 3840,
-        "cardHeight": 2160,
-        "themeSlug": "",
-        "color": "#010102",
-        "radius": 0,
-        "code": "",
-        "panel": "design",
-        "controlsWidth": 360,
-        "layers": [
-          {
-            "id": "layer-mx1peqwp-8as921",
-            "kind": "image",
-            "src": "pres:page-f7e3c8fb-1a18-4e71-b0b0-90fc08e94d09/image.png",
-            "x": 0,
-            "y": 0,
-            "width": 3840,
-            "radius": 12,
-            "crop": null,
-            "blend": "normal"
-          }
-        ]
-      }
-    },
-    {
-      "id": "page-44adc6a2-4514-4bf4-8660-91b988631e47",
-      "type": 1,
-      "tone": null,
-      "role": "content",
-      "state": {
-        "presetId": "conf-slide",
-        "cardWidth": 3840,
-        "cardHeight": 2160,
-        "themeSlug": "",
-        "color": "#010102",
-        "radius": 0,
-        "code": "",
-        "panel": "design",
-        "controlsWidth": 360,
-        "layers": [
-          {
-            "id": "layer-mx1pf0nn-7t0mos",
-            "kind": "image",
-            "src": "pres:page-44adc6a2-4514-4bf4-8660-91b988631e47/image.png",
-            "x": 0,
-            "y": 0,
-            "width": 3840,
-            "radius": 12,
-            "crop": null,
-            "blend": "normal"
-          }
-        ]
-      }
-    },
-    {
       "id": "page-f2c63f1f-1d68-45cf-aea0-afd61ffa0bbd",
       "type": 2,
       "tone": "dark",
@@ -2295,6 +2295,611 @@
             "y": 0,
             "width": 3840,
             "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-1319f2e9-d81e-4e19-ba5f-a0e3dbd78665",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6p-el1dno",
+            "kind": "image",
+            "src": "pres:page-1319f2e9-d81e-4e19-ba5f-a0e3dbd78665/Scene_01.png",
+            "x": 300,
+            "y": 0,
+            "width": 3240,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-295113fe-f381-4964-ad23-a1ff216662b5",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6q-sc8ros",
+            "kind": "image",
+            "src": "pres:page-295113fe-f381-4964-ad23-a1ff216662b5/Scene_02.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-629b74c0-6af6-4221-97e1-1042bdbf65d2",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6r-xyq0k9",
+            "kind": "image",
+            "src": "pres:page-629b74c0-6af6-4221-97e1-1042bdbf65d2/Scene_03.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-0ae4b71f-1f0a-4b2e-9f13-05ba91dab2aa",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6s-mih6te",
+            "kind": "image",
+            "src": "pres:page-0ae4b71f-1f0a-4b2e-9f13-05ba91dab2aa/Scene_04.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-4b0a89ef-96b4-4fa5-86f9-38bee84d071a",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6t-dc57uq",
+            "kind": "image",
+            "src": "pres:page-4b0a89ef-96b4-4fa5-86f9-38bee84d071a/Scene_05.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-a1b217c6-ca26-4b55-a759-5bcfb7fea71e",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6u-g448om",
+            "kind": "image",
+            "src": "pres:page-a1b217c6-ca26-4b55-a759-5bcfb7fea71e/Scene_06.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-16979db7-a059-4efd-ba91-7435a2adbec0",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6v-iea1ep",
+            "kind": "image",
+            "src": "pres:page-16979db7-a059-4efd-ba91-7435a2adbec0/Scene_07.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-1ecedc23-05f9-4cc7-971c-dd99fdcce4d9",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6w-dlgjrq",
+            "kind": "image",
+            "src": "pres:page-1ecedc23-05f9-4cc7-971c-dd99fdcce4d9/Scene_08.png",
+            "x": 476.5,
+            "y": 0,
+            "width": 2887,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-8319b207-173f-47cf-a2bd-a500e7815c6f",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6x-oi08ba",
+            "kind": "image",
+            "src": "pres:page-8319b207-173f-47cf-a2bd-a500e7815c6f/Scene_09.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-3b0988d0-cb37-4d90-8380-18d393048f0b",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6y-q4uzkq",
+            "kind": "image",
+            "src": "pres:page-3b0988d0-cb37-4d90-8380-18d393048f0b/Scene_10.png",
+            "x": 480,
+            "y": 0,
+            "width": 2880,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-3e78de62-cf06-405e-8bcd-eac2a32d2723",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b6z-m5gks1",
+            "kind": "image",
+            "src": "pres:page-3e78de62-cf06-405e-8bcd-eac2a32d2723/Scene_11.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.027037037037037026,
+              "y": 0,
+              "w": 0.945925925925926,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-cd42c77c-8508-4336-9525-738de0ed4d75",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b70-iq7cmn",
+            "kind": "image",
+            "src": "pres:page-cd42c77c-8508-4336-9525-738de0ed4d75/Scene_12.png",
+            "x": 207,
+            "y": 0,
+            "width": 3426,
+            "radius": 0,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-44d50fc7-b280-4a5a-8cca-0750b81f3d27",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b71-3e5srl",
+            "kind": "image",
+            "src": "pres:page-44d50fc7-b280-4a5a-8cca-0750b81f3d27/Scene_13.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.06740740740740742,
+              "y": 0,
+              "w": 0.8651851851851852,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-fec46c74-365e-4198-9f43-0b60e97d5680",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b72-ntajkj",
+            "kind": "image",
+            "src": "pres:page-fec46c74-365e-4198-9f43-0b60e97d5680/Scene_14.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.04814814814814811,
+              "y": 0,
+              "w": 0.9037037037037038,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-ec5e5479-803a-4fa7-b2e0-79bf88671683",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b73-3pi7ol",
+            "kind": "image",
+            "src": "pres:page-ec5e5479-803a-4fa7-b2e0-79bf88671683/Scene_15.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.06740740740740742,
+              "y": 0,
+              "w": 0.8651851851851852,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-67ed8f6f-1371-426d-b1ed-6e3b5c191087",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b74-py6iq7",
+            "kind": "image",
+            "src": "pres:page-67ed8f6f-1371-426d-b1ed-6e3b5c191087/Scene_16.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.03333333333333338,
+              "y": 0,
+              "w": 0.9333333333333332,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-c4b62a1c-0a35-4286-a77e-856c544bb6b6",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b75-0444jh",
+            "kind": "image",
+            "src": "pres:page-c4b62a1c-0a35-4286-a77e-856c544bb6b6/Scene_17.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.004074074074074063,
+              "y": 0,
+              "w": 0.9918518518518519,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-8bb569b5-e74d-4c03-b448-fa6898b9043b",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b76-zicc8r",
+            "kind": "image",
+            "src": "pres:page-8bb569b5-e74d-4c03-b448-fa6898b9043b/Scene_18.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 0,
+            "crop": {
+              "x": 0.03185185185185191,
+              "y": 0,
+              "w": 0.9362962962962962,
+              "h": 1
+            },
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-c2eb2d8a-365b-4c3c-bacf-b947a9000f0f",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mxa82b77-wdteq7",
+            "kind": "image",
+            "src": "pres:page-c2eb2d8a-365b-4c3c-bacf-b947a9000f0f/Scene_19.png",
+            "x": 0,
+            "y": 637.5,
+            "width": 3840,
+            "radius": 0,
             "crop": null,
             "blend": "normal"
           }
