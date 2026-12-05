@@ -1096,7 +1096,7 @@
             "kind": "image",
             "src": "pres:page-3b8c46cc-70a1-4333-8b08-4cfc7cabda2b/image-2.png",
             "x": 121,
-            "y": 666,
+            "y": 664.5,
             "width": 3598,
             "radius": 12,
             "crop": null,
@@ -1109,6 +1109,22 @@
             "x": 112,
             "y": 112,
             "size": 200,
+            "fontId": "montserrat",
+            "color": "#fcfcff",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mxagqs84-44s8pu",
+            "kind": "body",
+            "text": "오픈클로에서 헤르메스로 변경, 반년 정도 헤르메스 업무 및 개인 작업에 도입",
+            "x": 1030.5,
+            "y": 1843.5,
+            "size": 60,
             "fontId": "montserrat",
             "color": "#fcfcff",
             "gradient": null,
@@ -1138,14 +1154,19 @@
         "controlsWidth": 360,
         "layers": [
           {
-            "id": "layer-mx5l8wd8-4ucf1z",
+            "id": "layer-mxagpv96-v4qtty",
             "kind": "image",
-            "src": "pres:page-76f9bbdb-ab80-4dcc-93f1-932f9d21cdf1/motion-img-carousel-20261202-125044.gif",
-            "x": 680.5,
-            "y": -159.5,
-            "width": 2479,
+            "src": "pres:page-76f9bbdb-ab80-4dcc-93f1-932f9d21cdf1/motion-img-panel-ring-20261205-224249.gif",
+            "x": 517,
+            "y": 290.5,
+            "width": 2807,
             "radius": 12,
-            "crop": null,
+            "crop": {
+              "x": 0,
+              "y": 0.21875,
+              "w": 1,
+              "h": 0.5625
+            },
             "blend": "normal"
           }
         ]
@@ -1275,7 +1296,7 @@
             "id": "layer-mx797pca-5y2zp7",
             "kind": "image",
             "src": "pres:page-e5678d1d-1c77-42fc-8765-e4431e44131e/스크린샷 2026-12-03 오후 4.49.15.png",
-            "x": 236.5,
+            "x": 246.5,
             "y": 299.5,
             "width": 3446,
             "radius": 12,
@@ -1293,7 +1314,7 @@
             "color": "#001c33",
             "gradient": null,
             "blend": "normal",
-            "weight": 700,
+            "weight": 300,
             "italic": false,
             "underline": false,
             "align": "left"
@@ -1309,7 +1330,7 @@
             "color": "#001c33",
             "gradient": null,
             "blend": "normal",
-            "weight": 700,
+            "weight": 300,
             "italic": false,
             "underline": false,
             "align": "left"
@@ -1325,7 +1346,7 @@
             "color": "#001c33",
             "gradient": null,
             "blend": "normal",
-            "weight": 700,
+            "weight": 300,
             "italic": false,
             "underline": false,
             "align": "left"
@@ -1341,7 +1362,7 @@
             "color": "#001c33",
             "gradient": null,
             "blend": "normal",
-            "weight": 700,
+            "weight": 300,
             "italic": false,
             "underline": false,
             "align": "left"
@@ -2321,9 +2342,9 @@
             "id": "layer-mxa82b6p-el1dno",
             "kind": "image",
             "src": "pres:page-1319f2e9-d81e-4e19-ba5f-a0e3dbd78665/Scene_01.png",
-            "x": 300,
-            "y": 0,
-            "width": 3240,
+            "x": 518.5,
+            "y": 145.5,
+            "width": 2803,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2351,9 +2372,9 @@
             "id": "layer-mxa82b6q-sc8ros",
             "kind": "image",
             "src": "pres:page-295113fe-f381-4964-ad23-a1ff216662b5/Scene_02.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2381,9 +2402,9 @@
             "id": "layer-mxa82b6r-xyq0k9",
             "kind": "image",
             "src": "pres:page-629b74c0-6af6-4221-97e1-1042bdbf65d2/Scene_03.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2411,9 +2432,9 @@
             "id": "layer-mxa82b6s-mih6te",
             "kind": "image",
             "src": "pres:page-0ae4b71f-1f0a-4b2e-9f13-05ba91dab2aa/Scene_04.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2441,9 +2462,9 @@
             "id": "layer-mxa82b6t-dc57uq",
             "kind": "image",
             "src": "pres:page-4b0a89ef-96b4-4fa5-86f9-38bee84d071a/Scene_05.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2471,9 +2492,9 @@
             "id": "layer-mxa82b6u-g448om",
             "kind": "image",
             "src": "pres:page-a1b217c6-ca26-4b55-a759-5bcfb7fea71e/Scene_06.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2501,9 +2522,9 @@
             "id": "layer-mxa82b6v-iea1ep",
             "kind": "image",
             "src": "pres:page-16979db7-a059-4efd-ba91-7435a2adbec0/Scene_07.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2531,9 +2552,9 @@
             "id": "layer-mxa82b6w-dlgjrq",
             "kind": "image",
             "src": "pres:page-1ecedc23-05f9-4cc7-971c-dd99fdcce4d9/Scene_08.png",
-            "x": 476.5,
-            "y": 0,
-            "width": 2887,
+            "x": 671.5,
+            "y": 146,
+            "width": 2497,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2561,9 +2582,9 @@
             "id": "layer-mxa82b6x-oi08ba",
             "kind": "image",
             "src": "pres:page-8319b207-173f-47cf-a2bd-a500e7815c6f/Scene_09.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2591,9 +2612,9 @@
             "id": "layer-mxa82b6y-q4uzkq",
             "kind": "image",
             "src": "pres:page-3b0988d0-cb37-4d90-8380-18d393048f0b/Scene_10.png",
-            "x": 480,
-            "y": 0,
-            "width": 2880,
+            "x": 674,
+            "y": 145.5,
+            "width": 2492,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2621,9 +2642,9 @@
             "id": "layer-mxa82b6z-m5gks1",
             "kind": "image",
             "src": "pres:page-3e78de62-cf06-405e-8bcd-eac2a32d2723/Scene_11.png",
-            "x": 0,
-            "y": 58.5,
-            "width": 3840,
+            "x": 164,
+            "y": 145.5,
+            "width": 3512,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2651,9 +2672,9 @@
             "id": "layer-mxa82b70-iq7cmn",
             "kind": "image",
             "src": "pres:page-cd42c77c-8508-4336-9525-738de0ed4d75/Scene_12.png",
-            "x": 207,
-            "y": 0,
-            "width": 3426,
+            "x": 438,
+            "y": 145.5,
+            "width": 2964,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2711,9 +2732,9 @@
             "id": "layer-mxa82b72-ntajkj",
             "kind": "image",
             "src": "pres:page-fec46c74-365e-4198-9f43-0b60e97d5680/Scene_14.png",
-            "x": 0,
-            "y": 104,
-            "width": 3840,
+            "x": 82,
+            "y": 145.5,
+            "width": 3676,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2771,9 +2792,9 @@
             "id": "layer-mxa82b74-py6iq7",
             "kind": "image",
             "src": "pres:page-67ed8f6f-1371-426d-b1ed-6e3b5c191087/Scene_16.png",
-            "x": 0,
-            "y": 72,
-            "width": 3840,
+            "x": 140,
+            "y": 145.5,
+            "width": 3560,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2801,9 +2822,9 @@
             "id": "layer-mxa82b75-0444jh",
             "kind": "image",
             "src": "pres:page-c4b62a1c-0a35-4286-a77e-856c544bb6b6/Scene_17.png",
-            "x": 0,
-            "y": 9,
-            "width": 3840,
+            "x": 245,
+            "y": 145.5,
+            "width": 3350,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2831,9 +2852,9 @@
             "id": "layer-mxa82b76-zicc8r",
             "kind": "image",
             "src": "pres:page-8bb569b5-e74d-4c03-b448-fa6898b9043b/Scene_18.png",
-            "x": 0,
-            "y": 69,
-            "width": 3840,
+            "x": 146,
+            "y": 145.5,
+            "width": 3548,
             "radius": 0,
             "crop": null,
             "blend": "normal"
@@ -2867,6 +2888,68 @@
             "radius": 0,
             "crop": null,
             "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
+      "id": "page-2e96882a-25fd-48d8-8d9f-57a33a605efc",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#ffffff",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 344,
+        "layers": [
+          {
+            "id": "layer-mxagv5ml-ac7xyp",
+            "kind": "image",
+            "src": "pres:page-2e96882a-25fd-48d8-8d9f-57a33a605efc/motion-chart-gartner-20261205-230000.mp4",
+            "x": 746,
+            "y": 395.5,
+            "width": 2501,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          },
+          {
+            "id": "layer-mx1n39mb-k04j1x",
+            "kind": "title",
+            "text": "Gartner Forecasts",
+            "x": 112,
+            "y": 112,
+            "size": 200,
+            "fontId": "montserrat",
+            "color": "#010102",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
+          },
+          {
+            "id": "layer-mxagqs84-44s8pu",
+            "kind": "body",
+            "text": "가트너에 따르면, AI는 2030년까지 170만 개의 일자리를 순증가시킬 것으로 예상.",
+            "x": 958,
+            "y": 1843.5,
+            "size": 60,
+            "fontId": "montserrat",
+            "color": "#010102",
+            "gradient": null,
+            "blend": "normal",
+            "weight": 400,
+            "italic": false,
+            "underline": false,
+            "align": "left"
           }
         ]
       }
@@ -2918,6 +3001,22 @@
         "controlsWidth": 360,
         "layers": [
           {
+            "id": "layer-mxahl38o-nvw53s",
+            "kind": "image",
+            "src": "midnight-diagonal-band",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": {
+              "x": 0,
+              "y": 0.21875,
+              "w": 1,
+              "h": 0.5625
+            },
+            "blend": "normal"
+          },
+          {
             "id": "image",
             "kind": "image",
             "src": "",
@@ -2930,58 +3029,9 @@
             "opacity": 0
           },
           {
-            "id": "ground",
-            "kind": "shape",
-            "shape": "rect",
-            "x": 0,
-            "y": 0,
-            "width": 3840,
-            "height": 2160,
-            "radius": 0,
-            "color": "#010102",
-            "shadow": {
-              "size": 0,
-              "blur": 0,
-              "distance": 0,
-              "opacity": 55
-            },
-            "stroke": {
-              "width": 0,
-              "opacity": 100,
-              "color": "#010102",
-              "gradient": null
-            },
-            "blend": "normal",
-            "blurFrom": 0,
-            "blurTo": 0,
-            "gradient": {
-              "angle": 120,
-              "from": "#010102",
-              "to": "#16427c"
-            },
-            "inner": 0.38,
-            "nodes": null
-          },
-          {
-            "id": "layer-mx1enuj1-wyhn7o",
-            "kind": "image",
-            "src": "pres:page-c50d4f1a-a590-48b2-826c-e4a442f90b72/u8136725591_Graphite_Moir_Veil_monochrome_crescent_void__smok_f9e16415-c64d-4b1d-bf94-49e7db9a4e15_0.png",
-            "x": 0,
-            "y": 0,
-            "width": 3840,
-            "radius": 0,
-            "crop": {
-              "x": 0.002415458937198074,
-              "y": 0,
-              "w": 0.9951690821256038,
-              "h": 1
-            },
-            "blend": "normal"
-          },
-          {
             "id": "body",
             "kind": "body",
-            "text": "In the AI era, what kind of \ndesigner should we become?",
+            "text": "In the AI era, how can we survive?",
             "x": 112,
             "y": 322,
             "size": 104,
@@ -3050,7 +3100,7 @@
             "y": 2020,
             "size": 36,
             "fontId": "montserrat",
-            "color": "#fcfcff",
+            "color": "#141015",
             "gradient": null,
             "blend": "normal",
             "weight": 700,
@@ -3061,7 +3111,7 @@
           {
             "id": "title",
             "kind": "title",
-            "text": "AI 시대, 우리는 어떤 디자이너가 되어야 하는가",
+            "text": "AI 시대, 우리는 어떻게 살아남아야 하는가?",
             "x": 114.5,
             "y": 138,
             "size": 112,
@@ -3074,6 +3124,12 @@
             "underline": false,
             "align": "left"
           }
+        ],
+        "groups": [
+          [
+            "title",
+            "body"
+          ]
         ]
       }
     },
