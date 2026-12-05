@@ -5844,6 +5844,9 @@ export function bindStudio(
         motionHost.append(player.el);
         motionPlayers.set(layer.id, player);
         player.restart();
+        // The playing video takes its shape from the clip's still. Nothing else loads it while editing, so fetch it here
+        // and paint again: without it a clip that is not square is stretched to a square.
+        if (isVideoSrc(layer.src) && !imageOf(layer)) void captureVideoPoster(url).then((still) => still && paint());
       } else if (player.once !== once) {
         player.setOnce(once);
         player.restart();
