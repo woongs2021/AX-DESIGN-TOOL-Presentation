@@ -857,6 +857,36 @@
       }
     },
     {
+      "id": "page-4f84c1f0-878b-4cdd-9653-b83a1d94eba4",
+      "type": 1,
+      "tone": null,
+      "role": "content",
+      "state": {
+        "presetId": "conf-slide",
+        "cardWidth": 3840,
+        "cardHeight": 2160,
+        "themeSlug": "",
+        "color": "#010102",
+        "radius": 0,
+        "code": "",
+        "panel": "design",
+        "controlsWidth": 360,
+        "layers": [
+          {
+            "id": "layer-mx1pmjrl-zlp9hv",
+            "kind": "image",
+            "src": "pres:page-4f84c1f0-878b-4cdd-9653-b83a1d94eba4/image-2.png",
+            "x": 0,
+            "y": 0,
+            "width": 3840,
+            "radius": 12,
+            "crop": null,
+            "blend": "normal"
+          }
+        ]
+      }
+    },
+    {
       "id": "page-6c4a141a-9559-4df5-9614-465a2d7ca0d9",
       "type": 1,
       "tone": null,
@@ -2261,36 +2291,6 @@
             "id": "layer-mx1plk9v-s9k475",
             "kind": "image",
             "src": "pres:page-894a0392-c5ae-4b9d-ab55-c8a5fefd8627/image.png",
-            "x": 0,
-            "y": 0,
-            "width": 3840,
-            "radius": 12,
-            "crop": null,
-            "blend": "normal"
-          }
-        ]
-      }
-    },
-    {
-      "id": "page-4f84c1f0-878b-4cdd-9653-b83a1d94eba4",
-      "type": 1,
-      "tone": null,
-      "role": "content",
-      "state": {
-        "presetId": "conf-slide",
-        "cardWidth": 3840,
-        "cardHeight": 2160,
-        "themeSlug": "",
-        "color": "#010102",
-        "radius": 0,
-        "code": "",
-        "panel": "design",
-        "controlsWidth": 360,
-        "layers": [
-          {
-            "id": "layer-mx1pmjrl-zlp9hv",
-            "kind": "image",
-            "src": "pres:page-4f84c1f0-878b-4cdd-9653-b83a1d94eba4/image-2.png",
             "x": 0,
             "y": 0,
             "width": 3840,
