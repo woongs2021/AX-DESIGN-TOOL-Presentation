@@ -2622,15 +2622,10 @@
             "kind": "image",
             "src": "pres:page-3e78de62-cf06-405e-8bcd-eac2a32d2723/Scene_11.png",
             "x": 0,
-            "y": 0,
+            "y": 58.5,
             "width": 3840,
             "radius": 0,
-            "crop": {
-              "x": 0.027037037037037026,
-              "y": 0,
-              "w": 0.945925925925926,
-              "h": 1
-            },
+            "crop": null,
             "blend": "normal"
           }
         ]
@@ -2687,15 +2682,10 @@
             "kind": "image",
             "src": "pres:page-44d50fc7-b280-4a5a-8cca-0750b81f3d27/Scene_13.png",
             "x": 0,
-            "y": 0,
+            "y": 145.5,
             "width": 3840,
             "radius": 0,
-            "crop": {
-              "x": 0.06740740740740742,
-              "y": 0,
-              "w": 0.8651851851851852,
-              "h": 1
-            },
+            "crop": null,
             "blend": "normal"
           }
         ]
@@ -2722,15 +2712,10 @@
             "kind": "image",
             "src": "pres:page-fec46c74-365e-4198-9f43-0b60e97d5680/Scene_14.png",
             "x": 0,
-            "y": 0,
+            "y": 104,
             "width": 3840,
             "radius": 0,
-            "crop": {
-              "x": 0.04814814814814811,
-              "y": 0,
-              "w": 0.9037037037037038,
-              "h": 1
-            },
+            "crop": null,
             "blend": "normal"
           }
         ]
@@ -2757,15 +2742,10 @@
             "kind": "image",
             "src": "pres:page-ec5e5479-803a-4fa7-b2e0-79bf88671683/Scene_15.png",
             "x": 0,
-            "y": 0,
+            "y": 145.5,
             "width": 3840,
             "radius": 0,
-            "crop": {
-              "x": 0.06740740740740742,
-              "y": 0,
-              "w": 0.8651851851851852,
-              "h": 1
-            },
+            "crop": null,
             "blend": "normal"
           }
         ]
@@ -2792,15 +2772,10 @@
             "kind": "image",
             "src": "pres:page-67ed8f6f-1371-426d-b1ed-6e3b5c191087/Scene_16.png",
             "x": 0,
-            "y": 0,
+            "y": 72,
             "width": 3840,
             "radius": 0,
-            "crop": {
-              "x": 0.03333333333333338,
-              "y": 0,
-              "w": 0.9333333333333332,
-              "h": 1
-            },
+            "crop": null,
             "blend": "normal"
           }
         ]
@@ -2827,15 +2802,10 @@
             "kind": "image",
             "src": "pres:page-c4b62a1c-0a35-4286-a77e-856c544bb6b6/Scene_17.png",
             "x": 0,
-            "y": 0,
+            "y": 9,
             "width": 3840,
             "radius": 0,
-            "crop": {
-              "x": 0.004074074074074063,
-              "y": 0,
-              "w": 0.9918518518518519,
-              "h": 1
-            },
+            "crop": null,
             "blend": "normal"
           }
         ]
@@ -2862,15 +2832,10 @@
             "kind": "image",
             "src": "pres:page-8bb569b5-e74d-4c03-b448-fa6898b9043b/Scene_18.png",
             "x": 0,
-            "y": 0,
+            "y": 69,
             "width": 3840,
             "radius": 0,
-            "crop": {
-              "x": 0.03185185185185191,
-              "y": 0,
-              "w": 0.9362962962962962,
-              "h": 1
-            },
+            "crop": null,
             "blend": "normal"
           }
         ]
