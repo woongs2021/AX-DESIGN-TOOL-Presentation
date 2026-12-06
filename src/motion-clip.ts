@@ -17,7 +17,7 @@ export type MotionClip = {
   transparent: boolean;
 };
 
-const STORE_NAME = "ax-motion-clip";
+export const STORE_NAME = "ax-motion-clip";
 const CLIP_KEY = "last";
 const channel = typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(STORE_NAME);
 

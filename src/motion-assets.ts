@@ -14,7 +14,7 @@ import { graphicLibraryItems } from "./views/studio.ts";
 
 export type MotionAsset = { ref: string; url: string; thumb: string; label: string };
 
-const DB_NAME = "ax-motion-files";
+export const DB_NAME = "ax-motion-files";
 const STORE = "files";
 type StoredFile = { id: string; name: string; createdAt: string; blob: Blob };
 const files = new Map<string, { name: string; url: string; blob: Blob }>();

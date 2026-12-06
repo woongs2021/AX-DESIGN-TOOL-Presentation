@@ -19,6 +19,7 @@ import { bindProjects, releaseProjectsMenu, renderProjects } from "./views/proje
 import { bindMotions, releaseMotions, renderMotions, syncMotionClipLabel } from "./views/motions.ts";
 import { refreshDiskThumb } from "./views/project-thumbs.ts";
 import { BUILT_PROJECTS } from "./built-projects.ts";
+import { startFreshVisit } from "./fresh-visit.ts";
 import {
   findProject,
   lastOpened,
@@ -406,6 +407,7 @@ async function readGraphicLibrary(): Promise<void> {
 async function loadData(): Promise<void> {
   loadState = { status: "loading" };
   render();
+  await startFreshVisit();
   // A motion copied before the reload still pastes with ⌘V.
   const restored = restoreMotionClip().then((clip) => {
     if (clip) noteStoredMotionClip(false);
