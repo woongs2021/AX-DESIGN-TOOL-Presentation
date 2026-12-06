@@ -167,6 +167,7 @@ presentation/
 | 삭제 | 디스크에서 프로젝트 폴더를 지운다 | 브라우저에서 만든 것은 지우고, 빌드에 든 것은 이 브라우저에서 숨긴다 |
 | 썸네일 | 렌더링해서 `thumbnail.webp`로 저장 | 빌드에 든 `thumbnail.webp`. 브라우저에서 고친 덱이면 다시 렌더링 |
 | 페이지 파일 올리기 | 그 프로젝트의 페이지 폴더 | Phase 1처럼 IndexedDB(`ax-studio-uploads`) |
+| 다시 방문 | 작업 덱을 그대로 쓴다 | 주소를 다시 열면 위의 브라우저 저장(`ax-projects`, `ax-project-deck:*`, `ax-studio-uploads`, Motions의 `ax-motions`·`ax-motion-files`·`ax-motion-clip`)을 지우고 빌드 상태로 연다. 새로고침·뒤로 가기는 같은 방문으로 보고 남긴다. 화면 설정(모드·레일·보기)은 남긴다(2026-12-06, `src/fresh-visit.ts`) |
 
 ## 썸네일 (R5)
 

@@ -9,7 +9,7 @@ import { UPLOAD_PREFIX } from "./shared/studio.ts";
 export type StudioUpload = { id: string; name: string; createdAt: string; url: string; poster?: string };
 type StoredUpload = { id: string; name: string; createdAt: string; blob: Blob; poster?: Blob };
 
-const DB_NAME = "ax-studio-uploads";
+export const DB_NAME = "ax-studio-uploads";
 const STORE = "images";
 
 let uploads: StudioUpload[] = [];
